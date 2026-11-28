@@ -448,7 +448,25 @@ object Policy {
         if (pkg in homePackages(ctx) &&
             (isDefaultHome(ctx) || (className != null && className.contains("Recents", ignoreCase = true)))
         ) return true
+        if (isTetheringHelper(ctx, pkg)) return true
         return false
+    }
+
+    // Built-in hotspot/tethering helpers (e.g. the carrier "Tethering provision"
+    // check that runs when hotspot turns on). Names differ by phone and carrier,
+    // so match any preinstalled system app with "tether" in its package or label.
+    private val tetherCache = HashMap<String, Boolean>()
+
+    private fun isTetheringHelper(ctx: Context, pkg: String): Boolean = tetherCache.getOrPut(pkg) {
+        try {
+            val pm = ctx.packageManager
+            val info = pm.getApplicationInfo(pkg, 0)
+            val system = info.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM != 0
+            system && (pkg.contains("tether", ignoreCase = true) ||
+                pm.getApplicationLabel(info).toString().contains("tether", ignoreCase = true))
+        } catch (e: Exception) {
+            false
+        }
     }
 
     fun defaultAllowedPackages(ctx: Context): List<String> {
