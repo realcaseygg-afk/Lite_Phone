@@ -16,6 +16,7 @@ class LiteApp : Application() {
             .remove("unlock_codes").remove("unlock_codes_salt").remove("unlock_code_minutes")
             .remove("holder_name").remove("holder_phone")
             .apply()
+        Watchdog.schedule(this)
         // Forget cached app names/icons when apps are installed, updated or removed.
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_PACKAGE_ADDED)

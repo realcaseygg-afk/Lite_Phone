@@ -54,6 +54,7 @@ class AdminActivity : Activity() {
         add("Choose allowed apps", top = 24) {
             startActivity(Intent(this, AllowedAppsActivity::class.java))
         }
+        add("Restore settings from a backup") { BackupActivity.open(this, admin = true) }
         add("Protection checklist") {
             startActivity(Intent(this, SetupActivity::class.java))
         }

@@ -416,6 +416,9 @@ object Policy {
 
     fun allowInstallerBriefly(ctx: Context) = installerWindow.set(ctx, 2 * 60_000L)
 
+    /** For a one-tap Android dialog about Lite Phone (e.g. the battery exemption). */
+    fun allowSettingsDialogBriefly(ctx: Context) = installerWindow.set(ctx, 30_000L)
+
     /** True for 2 minutes after an update asks for confirmation. */
     fun installerWindowActive(ctx: Context) = installerWindow.remainingMs(ctx) > 0
 

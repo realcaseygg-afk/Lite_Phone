@@ -49,6 +49,10 @@ class BadgeService : NotificationListenerService(), android.content.SharedPrefer
 
         private var lastInboxKey = 0
 
+        /** True while Android has the listener running. */
+        @Volatile var connected = false
+            private set
+
         private fun publish(newCounts: Map<String, Int>, inboxKey: Int = 0) {
             // Music, downloads etc. update their notifications constantly; only
             // redraw the home screen when a number (or the inbox) actually changed.
@@ -60,11 +64,13 @@ class BadgeService : NotificationListenerService(), android.content.SharedPrefer
     }
 
     override fun onListenerConnected() {
+        connected = true
         Prefs.get(this).registerOnSharedPreferenceChangeListener(this)
         recount()
     }
 
     override fun onListenerDisconnected() {
+        connected = false
         Prefs.get(this).unregisterOnSharedPreferenceChangeListener(this)
         publish(emptyMap(), -1)
     }

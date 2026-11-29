@@ -46,6 +46,14 @@ class OptionsActivity : Activity() {
         }
         item("Arrange apps and categories") { open(ArrangeActivity::class.java) }
         item("Updates") { open(UpdateActivity::class.java) }
+        item("Back up and restore settings") { BackupActivity.open(this) }
+        if (!Watchdog.ignoresBatteryLimits(this)) {
+            item("\u26A1 Keep Lite Phone running") {
+                Policy.allowSettingsDialogBriefly(this)
+                try { startActivity(Watchdog.batteryIntent(this)) } catch (e: Exception) { }
+            }
+            c.addView(Ui.text(this, "Lets the blocker and call/text counts keep working when the battery saver would stop them. Tap Allow.", 13f, Ui.MUTED), Ui.lp(this, 4))
+        }
 
         section("Passcode holder")
         c.addView(Ui.text(this, "These ask for the passcode.", 14f, Ui.MUTED), Ui.lp(this, 4))

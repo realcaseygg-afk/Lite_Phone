@@ -126,6 +126,18 @@ class SetupActivity : Activity() {
             openSettings(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
         }
 
+        step(
+            c, n++, "Keep Lite Phone running (recommended)",
+            "Battery saving can stop the app blocker and the call/text counts. Tap Allow on the next screen.",
+            Watchdog.ignoresBatteryLimits(this), "Allow"
+        ) { openSettings(Watchdog.batteryIntent(this)) }
+
+        if (Build.VERSION.SDK_INT >= 33) step(
+            c, n++, "Warn me if protection turns off (optional)",
+            "Lets Lite Phone post a notification if Android ever switches the app blocker or notification access off.",
+            Watchdog.canNotify(this), "Allow alerts"
+        ) { requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 9) }
+
         if (passcodeHolderMode) {
             c.addView(Ui.button(this, "Done", Ui.SURFACE) { finish() }, Ui.lp(this, 32))
         } else {
