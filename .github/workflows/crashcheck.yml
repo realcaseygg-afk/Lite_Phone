@@ -1,0 +1,44 @@
+name: Crash check
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build debug APK
+        run: ./gradlew --no-daemon assembleDebug
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Launch in emulator and collect crashes
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: |
+            adb install -r app/build/outputs/apk/debug/app-debug.apk
+            adb logcat -c
+            adb shell am start -n com.litephone.launcher/.LauncherActivity; sleep 15
+            adb shell pm grant com.litephone.launcher android.permission.POST_NOTIFICATIONS || true
+            adb shell cmd role add-role-holder android.app.role.HOME com.litephone.launcher || true
+            adb shell input keyevent KEYCODE_HOME; sleep 10
+            adb shell am start -n com.litephone.launcher/.LauncherActivity; sleep 10
+            adb shell cmd jobscheduler run -f com.litephone.launcher 77 || true; sleep 5
+            adb logcat -d -b crash > crash.txt || true
+            adb logcat -d | grep -iE "AndroidRuntime|FATAL|litephone" | tail -300 > app.txt || true
+            echo "===== CRASH BUFFER ====="; cat crash.txt
+            echo "===== APP LOG ====="; tail -120 app.txt
