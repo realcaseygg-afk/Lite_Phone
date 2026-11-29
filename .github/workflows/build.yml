@@ -32,6 +32,9 @@ jobs:
           printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/litephone.jks"
           echo "LITEPHONE_KEYSTORE_FILE=$RUNNER_TEMP/litephone.jks" >> "$GITHUB_ENV"
 
+      - name: Unit tests
+        run: ./gradlew --no-daemon testReleaseUnitTest
+
       - name: Build
         env:
           LITEPHONE_KEYSTORE_PASSWORD: ${{ secrets.LITEPHONE_KEYSTORE_PASSWORD }}

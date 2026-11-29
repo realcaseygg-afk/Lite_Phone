@@ -37,11 +37,9 @@ object Updater {
 
     // ---- GitHub token (only sent to api.github.com) ----
 
-    fun token(ctx: Context): String? = Prefs.get(ctx).getString(KEY_TOKEN, null)?.takeIf { it.isNotBlank() }
+    fun token(ctx: Context): String? = Secrets.get(ctx, KEY_TOKEN)
 
-    fun setToken(ctx: Context, token: String?) {
-        Prefs.get(ctx).edit().putString(KEY_TOKEN, token?.trim()?.takeIf { it.isNotEmpty() }).apply()
-    }
+    fun setToken(ctx: Context, token: String?) = Secrets.put(ctx, KEY_TOKEN, token)
 
     fun canInstall(ctx: Context): Boolean = ctx.packageManager.canRequestPackageInstalls()
 
@@ -96,10 +94,7 @@ object Updater {
         return out
     }
 
-    /** Asset names can use * as a wildcard, e.g. "StatReview-*.apk" for versioned file names. */
-    private fun assetMatches(name: String, pattern: String): Boolean =
-        if ('*' !in pattern) name == pattern
-        else Regex(pattern.split('*').joinToString(".*") { Regex.escape(it) }).matches(name)
+    private fun assetMatches(name: String, pattern: String) = Parse.assetMatches(name, pattern)
 
     /** Copies a picked APK into the app so it can be checked and installed. */
     fun copyFromUri(ctx: Context, uri: Uri): File {

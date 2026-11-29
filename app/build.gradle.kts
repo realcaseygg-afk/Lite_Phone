@@ -55,8 +55,15 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
     lint {
         checkReleaseBuilds = false
         abortOnError = false
     }
+}
+
+dependencies {
+    testImplementation("junit:junit:4.13.2")
 }

@@ -47,34 +47,13 @@ object Commands {
         }
 
         // timer 10 / timer 10m / timer 90s / timer 1h
-        Regex("""^timer\s+(\d+)\s*(s|sec|secs|m|min|mins|h|hr|hrs)?$""").find(lower)?.let { m ->
-            val n = m.groupValues[1].toInt()
-            val unit = m.groupValues[2]
-            val seconds = when {
-                unit.startsWith("s") -> n
-                unit.startsWith("h") -> n * 3600
-                else -> n * 60
-            }
-            val label = when {
-                unit.startsWith("s") -> "$n sec"
-                unit.startsWith("h") -> "$n h"
-                else -> "$n min"
-            }
+        Parse.timer(lower)?.let { (seconds, label) ->
             out += Suggestion("⏱️", "Timer $label") { setTimer(it, seconds, label) }
         }
 
         // alarm 7:30 / alarm 7am / alarm 19:45
-        Regex("""^alarm\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$""").find(lower)?.let { m ->
-            var hour = m.groupValues[1].toInt()
-            val minute = m.groupValues[2].ifEmpty { "0" }.toInt()
-            when (m.groupValues[3]) {
-                "pm" -> if (hour < 12) hour += 12
-                "am" -> if (hour == 12) hour = 0
-            }
-            if (hour in 0..23 && minute in 0..59) {
-                val shown = String.format("%d:%02d %s", if (hour % 12 == 0) 12 else hour % 12, minute, if (hour < 12) "AM" else "PM")
-                out += Suggestion("⏰", "Alarm $shown") { setAlarm(it, hour, minute, shown) }
-            }
+        Parse.alarm(lower)?.let { (hour, minute, shown) ->
+            out += Suggestion("⏰", "Alarm $shown") { setAlarm(it, hour, minute, shown) }
         }
 
         if (lower in setOf("due", "agenda", "calendar", "today")) {

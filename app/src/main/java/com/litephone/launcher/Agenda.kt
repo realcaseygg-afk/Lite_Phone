@@ -47,7 +47,8 @@ object Agenda {
         val domain = domainInput.trim()
             .removePrefix("https://").removePrefix("http://")
             .substringBefore('/').lowercase()
-        Prefs.get(ctx).edit().putString(K_CANVAS_DOMAIN, domain).putString(K_CANVAS_TOKEN, token.trim()).apply()
+        Prefs.get(ctx).edit().putString(K_CANVAS_DOMAIN, domain).apply()
+        Secrets.put(ctx, K_CANVAS_TOKEN, token)
         canvasCache = null
     }
 
@@ -141,7 +142,7 @@ object Agenda {
     private fun canvasItems(ctx: Context): List<Item> {
         val sp = Prefs.get(ctx)
         val domain = sp.getString(K_CANVAS_DOMAIN, null) ?: return emptyList()
-        val token = sp.getString(K_CANVAS_TOKEN, null) ?: return emptyList()
+        val token = Secrets.get(ctx, K_CANVAS_TOKEN) ?: return emptyList()
         val zone = ZoneId.systemDefault()
         val today = LocalDate.now(zone)
         val start = today.atStartOfDay(zone).toInstant()
