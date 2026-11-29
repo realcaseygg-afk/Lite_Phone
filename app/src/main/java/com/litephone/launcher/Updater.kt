@@ -28,7 +28,7 @@ import java.net.URLEncoder
 object Updater {
     private const val KEY_TOKEN = "github_token"
 
-    class AppSource(val name: String, val pkg: String, val repo: String, val path: String?, val asset: String?)
+    class AppSource(val name: String, val pkg: String, val repo: String, val path: String?, val asset: String?, val tag: String? = null)
 
     class Candidate(
         val file: File, val pkg: String, val label: String,
@@ -63,6 +63,7 @@ object Updater {
                 repo = repo,
                 path = o.optString("path").takeIf { it.isNotBlank() },
                 asset = o.optString("asset").takeIf { it.isNotBlank() },
+                tag = o.optString("tag").takeIf { it.isNotBlank() },
             )
         }
     }
@@ -82,7 +83,9 @@ object Updater {
             connect("https://api.github.com/repos/${src.repo}/contents/$path", "application/vnd.github.raw", token)
         } else {
             val asset = src.asset ?: throw Exception("No \"path\" or \"asset\" set in my-apps.json.")
-            val release = connect("https://api.github.com/repos/${src.repo}/releases/latest", "application/vnd.github+json", token)
+            // A named release tag (e.g. a pre-release like "latest-apk"), else the latest release.
+            val which = src.tag?.let { "tags/" + URLEncoder.encode(it, "UTF-8") } ?: "latest"
+            val release = connect("https://api.github.com/repos/${src.repo}/releases/$which", "application/vnd.github+json", token)
                 .inputStream.bufferedReader().use { it.readText() }
             val assets = JSONObject(release).optJSONArray("assets")
             val match = (0 until (assets?.length() ?: 0)).map { assets!!.getJSONObject(it) }
