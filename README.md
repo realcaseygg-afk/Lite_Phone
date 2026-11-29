@@ -110,6 +110,16 @@ Every update must be the same app, signed with the same key as the installed ver
 
 Settings and the passcode are kept. The passcode menu shows the installed Lite Phone version and its date.
 
+- **Daily check.** Once a day on Wi-Fi, Lite Phone looks for updates in the background and puts a dot on **⚙ Settings** when one is ready. Nothing installs until you tap it. You can turn the daily check off on the Updates screen.
+- **Update all** installs every ready update one after another. Your apps go first and Lite Phone goes last, because it restarts when it updates.
+
+## Backup, alerts and battery
+
+- **⚙ Settings → Back up and restore settings** saves your look, categories, app order, dock, weather city and allowed apps to a JSON file. Pick Drive in the file picker to keep the file off the phone. The backup never includes the passcode, saved tokens or the locked state. Restoring from ⚙ Settings brings back the look and arrangement. Allowed apps and web pass rules are restored only from **🔒 Passcode menu → Restore settings from a backup**.
+- **Alerts.** If Android switches off the app blocker or notification access, Lite Phone posts a notification. On Android 13 and later, this needs the *Warn me* step in the checklist. If notification access is on but Android has stopped the listener, Lite Phone asks Android to restart it.
+- **Battery.** The checklist step *Keep Lite Phone running* (also in ⚙ Settings until it's done) stops battery saving from pausing the blocker and the call and text counts.
+- **Tokens.** The GitHub and Canvas tokens are encrypted with a key kept in Android's Keystore.
+
 ## Limits
 
 Lite Phone is a strong speed bump, but it isn't a vault. A normal launcher can't stop these:

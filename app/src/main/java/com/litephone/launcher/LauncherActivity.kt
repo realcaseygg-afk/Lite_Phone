@@ -53,10 +53,8 @@ class LauncherActivity : Activity() {
     private lateinit var scroll: ScrollView
     private lateinit var dock: LinearLayout
     private lateinit var agendaList: LinearLayout
-    private lateinit var widgetBox: LinearLayout
-    private lateinit var widgetHost: AppWidgetHost
-    private lateinit var widgetManager: AppWidgetManager
-    private var pendingWidgetId = -1
+    private lateinit var widgets: WidgetPanel
+    private lateinit var weather: WeatherPanel
     private lateinit var dots: LinearLayout
     private lateinit var clock: TextClock
     private lateinit var date: TextView
@@ -84,7 +82,7 @@ class LauncherActivity : Activity() {
             updateBanner()
             if (themeAtCreate != Theme.paper) { recreate(); return }
             updateDate()
-            if (Weather.enabled(this@LauncherActivity) && Weather.isStale(this@LauncherActivity)) loadWeather()
+            if (Weather.enabled(this@LauncherActivity) && Weather.isStale(this@LauncherActivity)) weather.load()
             if (System.currentTimeMillis() - cardsAt > 10 * 60_000L) loadExtras()
             handler.postDelayed(this, 10_000)
         }
@@ -94,8 +92,6 @@ class LauncherActivity : Activity() {
         const val REQ_LOCATION = 42
         const val REQ_CALENDAR = 43
         const val REQ_CONTACTS = 44
-        const val REQ_BIND_WIDGET = 50
-        const val REQ_CONFIGURE_WIDGET = 51
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -127,11 +123,12 @@ class LauncherActivity : Activity() {
         cardBox = Ui.column(this)
         wxMain = Ui.text(this, "", 30f).apply { isSingleLine = true }
         wxDetail = Ui.text(this, "", 13f, Ui.SUBTLE)
+        weather = WeatherPanel(this, wxMain, wxDetail, REQ_LOCATION)
         wxBox = Ui.column(this).apply {
             addView(wxMain)
             addView(wxDetail)
             isClickable = true
-            setOnClickListener { onWeatherTap() }
+            setOnClickListener { weather.onTap() }
             setOnLongClickListener { customize(); true }
         }
         header = LinearLayout(this).apply {
@@ -203,19 +200,17 @@ class LauncherActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
             agendaTitleText = Ui.text(this@LauncherActivity, "Agenda", 34f, bold = true)
             addView(agendaTitleText, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            addView(Ui.smallButton(this@LauncherActivity, "+ Widgets", Ui.MUTED) { widgetMenu() })
+            addView(Ui.smallButton(this@LauncherActivity, "+ Widgets", Ui.MUTED) { widgets.menu() })
             addView(Ui.smallButton(this@LauncherActivity, "↻", Ui.MUTED) { loadAgenda(force = true) },
                 LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                     leftMargin = Ui.dp(this@LauncherActivity, 6)
                 })
         }
-        widgetManager = AppWidgetManager.getInstance(this)
-        widgetHost = AppWidgetHost(applicationContext, AgendaWidgets.HOST_ID)
-        widgetBox = Ui.column(this)
+        widgets = WidgetPanel(this, Ui.column(this)) { loadAgenda() }
         val agendaPage = Ui.column(this).apply {
             setPadding(pad, 0, pad, 0)
             addView(agendaTitle, Ui.lp(this@LauncherActivity, 24))
-            addView(widgetBox, Ui.lp(this@LauncherActivity, 6))
+            addView(widgets.box, Ui.lp(this@LauncherActivity, 6))
             addView(agendaScroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f).apply {
                 topMargin = Ui.dp(this@LauncherActivity, 6)
             })
@@ -263,18 +258,18 @@ class LauncherActivity : Activity() {
         }
         setContentView(root)
         updateDots()
-        renderWidgets()
+        widgets.render()
     }
 
     // Widgets only update while the host is listening.
     override fun onStart() {
         super.onStart()
-        try { widgetHost.startListening() } catch (e: Exception) { }
+        widgets.start()
     }
 
     override fun onStop() {
         super.onStop()
-        try { widgetHost.stopListening() } catch (e: Exception) { }
+        widgets.stop()
     }
 
     override fun onResume() {
@@ -297,7 +292,7 @@ class LauncherActivity : Activity() {
             runOnUiThread { if (!isDestroyed) refreshDock() }
         }.start()
         if (pager.page == 1) loadAgenda()
-        if (Weather.enabled(this) && Weather.isStale(this)) loadWeather()
+        if (Weather.enabled(this) && Weather.isStale(this)) weather.load()
         loadExtras()
         BadgeService.addListener(badgesChanged)
         Watchdog.check(this)
@@ -373,7 +368,7 @@ class LauncherActivity : Activity() {
             shade(t)
         }
         wxBox.visibility = if (Weather.enabled(this)) View.VISIBLE else View.GONE
-        showWeather()
+        weather.show()
         clock.typeface = Look.clockTypeface(this)
         clock.visibility = if (Look.clock(this) == "hidden") View.GONE else View.VISIBLE
         clock.textSize = if (Look.clock(this) == "small") 48f else 72f
@@ -569,7 +564,7 @@ class LauncherActivity : Activity() {
     private val commandHooks by lazy {
         Commands.Hooks(
             openAgenda = { clearSearch(); pager.goTo(1) },
-            weather = { onWeatherTap() },
+            weather = { weather.onTap() },
         )
     }
 
@@ -769,138 +764,9 @@ class LauncherActivity : Activity() {
         return row
     }
 
-    // ---- Widgets on the Agenda page ----
-
-    private fun renderWidgets() {
-        widgetBox.removeAllViews()
-        val widthDp = (resources.displayMetrics.widthPixels / resources.displayMetrics.density).toInt() - 48
-        for (id in AgendaWidgets.ids(this)) {
-            val info = widgetManager.getAppWidgetInfo(id)
-            if (info == null) {
-                AgendaWidgets.remove(this, id)
-                continue
-            }
-            val hDp = AgendaWidgets.heightDp(this, id)
-            val view = try {
-                widgetHost.createView(applicationContext, id, info)
-            } catch (e: Exception) {
-                continue
-            }
-            try {
-                if (Build.VERSION.SDK_INT >= 31) {
-                    view.updateAppWidgetSize(Bundle(), listOf(SizeF(widthDp.toFloat(), hDp.toFloat())))
-                } else {
-                    @Suppress("DEPRECATION")
-                    view.updateAppWidgetSize(null, widthDp, hDp, widthDp, hDp)
-                }
-            } catch (e: Exception) { }
-            widgetBox.addView(view, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, hDp)).apply {
-                bottomMargin = Ui.dp(this@LauncherActivity, 10)
-            })
-        }
-    }
-
-    /** Add a widget, or resize / remove one you already have. */
-    private fun widgetMenu() {
-        val ids = AgendaWidgets.ids(this)
-        val names = ids.map { id -> widgetManager.getAppWidgetInfo(id)?.let { AgendaWidgets.label(this, it) } ?: "Widget" }
-        val options = listOf("Add a widget…") + names.map { "Change: $it" }
-        AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
-            .setTitle("Agenda widgets")
-            .setItems(options.toTypedArray()) { _, which ->
-                if (which == 0) pickWidget() else editWidget(ids[which - 1], names[which - 1])
-            }
-            .setNegativeButton("Close", null)
-            .show()
-    }
-
-    private fun editWidget(id: Int, name: String) {
-        AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
-            .setTitle(name)
-            .setItems(arrayOf("Taller", "Shorter", "Remove")) { _, which ->
-                when (which) {
-                    0 -> AgendaWidgets.resize(this, id, bigger = true)
-                    1 -> AgendaWidgets.resize(this, id, bigger = false)
-                    2 -> {
-                        widgetHost.deleteAppWidgetId(id)
-                        AgendaWidgets.remove(this, id)
-                    }
-                }
-                renderWidgets()
-                loadAgenda()
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
-    }
-
-    private fun pickWidget() {
-        val choices = AgendaWidgets.available(this)
-        if (choices.isEmpty()) {
-            Toast.makeText(this, "None of your allowed apps have widgets.", Toast.LENGTH_LONG).show()
-            return
-        }
-        AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
-            .setTitle("Add a widget")
-            .setItems(choices.map { AgendaWidgets.label(this, it) }.toTypedArray()) { _, which -> addWidget(choices[which]) }
-            .setNegativeButton("Cancel", null)
-            .show()
-    }
-
-    @Suppress("DEPRECATION")
-    private fun addWidget(info: AppWidgetProviderInfo) {
-        val id = widgetHost.allocateAppWidgetId()
-        if (widgetManager.bindAppWidgetIdIfAllowed(id, info.provider)) {
-            configureOrSave(id, info)
-        } else {
-            // Android asks once whether Lite Phone may show widgets. That screen mentions
-            // Lite Phone, so the Settings lock stands down for it.
-            pendingWidgetId = id
-            Policy.allowInstallerBriefly(this)
-            try {
-                startActivityForResult(
-                    Intent(AppWidgetManager.ACTION_APPWIDGET_BIND)
-                        .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
-                        .putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER, info.provider),
-                    REQ_BIND_WIDGET
-                )
-            } catch (e: Exception) {
-                widgetHost.deleteAppWidgetId(id)
-                pendingWidgetId = -1
-                Toast.makeText(this, "Couldn't add that widget", Toast.LENGTH_SHORT).show()
-            }
-        }
-    }
-
-    /** Some widgets have their own setup screen (pick a calendar, a course, etc.). */
-    private fun configureOrSave(id: Int, info: AppWidgetProviderInfo?) {
-        if (info?.configure != null) {
-            pendingWidgetId = id
-            try {
-                widgetHost.startAppWidgetConfigureActivityForResult(this, id, 0, REQ_CONFIGURE_WIDGET, null)
-                return
-            } catch (e: Exception) { }
-        }
-        pendingWidgetId = -1
-        saveWidget(id)
-    }
-
-    private fun saveWidget(id: Int) {
-        AgendaWidgets.add(this, id)
-        renderWidgets()
-        loadAgenda()
-    }
-
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode != REQ_BIND_WIDGET && requestCode != REQ_CONFIGURE_WIDGET) return
-        val id = pendingWidgetId
-        if (id == -1) return
-        pendingWidgetId = -1
-        if (resultCode != RESULT_OK) {
-            widgetHost.deleteAppWidgetId(id)
-            return
-        }
-        if (requestCode == REQ_BIND_WIDGET) configureOrSave(id, widgetManager.getAppWidgetInfo(id)) else saveWidget(id)
+        widgets.onActivityResult(requestCode, resultCode)
     }
 
     private fun tryStart(i: Intent): Boolean = try {
@@ -919,59 +785,11 @@ class LauncherActivity : Activity() {
         setOnClickListener { onClick() }
     }
 
-    // ---- Weather ----
-
-    private fun showWeather() {
-        if (!Weather.enabled(this)) return
-        val now = Weather.cached(this)
-        if (now == null) {
-            wxMain.text = ""
-            wxDetail.text = if (Weather.needsSetup(this)) "Tap for weather" else ""
-            return
-        }
-        val (icon, words) = Weather.describe(now.code, now.isDay)
-        wxMain.text = "$icon ${now.temp}°"
-        val place = if (now.place.isNotBlank()) "\n${now.place}" else ""
-        wxDetail.text = "$words · H ${now.hi}° L ${now.lo}°$place"
-    }
-
-    private fun loadWeather(force: Boolean = false) {
-        Weather.refresh(this, force) { _, err ->
-            if (isFinishing || isDestroyed) return@refresh
-            if (err != null && Weather.cached(this) == null) {
-                wxMain.text = ""
-                wxDetail.text = if (err == "setup") "Tap for weather" else err
-            } else {
-                showWeather()
-            }
-        }
-    }
-
-    /** Tap: set up weather if needed; otherwise refresh it and open a weather app. */
-    private fun onWeatherTap() {
-        if (Weather.needsSetup(this)) {
-            if (Weather.usesCity(this)) {
-                startActivity(Intent(this, CustomizeActivity::class.java))
-            } else {
-                requestPermissions(arrayOf(android.Manifest.permission.ACCESS_COARSE_LOCATION), REQ_LOCATION)
-            }
-            return
-        }
-        loadWeather(force = true)
-        val app = Weather.WEATHER_APPS.firstNotNullOfOrNull { packageManager.getLaunchIntentForPackage(it) }
-            ?: Policy.allowedEntries(this).firstOrNull { it.label.contains("weather", ignoreCase = true) }?.intent
-        if (app != null) {
-            startActivity(app.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        } else {
-            Toast.makeText(this, "Updating weather… (install Samsung Weather for the full forecast)", Toast.LENGTH_SHORT).show()
-        }
-    }
-
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         when (requestCode) {
             REQ_LOCATION -> if (Weather.hasLocationPermission(this)) {
-                loadWeather(force = true)
+                weather.load(force = true)
             } else {
                 Toast.makeText(this, "No location, so no weather. You can pick a city in Customize.", Toast.LENGTH_LONG).show()
             }
