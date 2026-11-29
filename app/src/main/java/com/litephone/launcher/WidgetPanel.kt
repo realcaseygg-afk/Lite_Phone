@@ -32,7 +32,7 @@ class WidgetPanel(
     fun stop() { try { widgetHost.stopListening() } catch (e: Exception) { } }
 
     fun render() {
-        widgetBox.removeAllViews()
+        box.removeAllViews()
         val widthDp = (activity.resources.displayMetrics.widthPixels / activity.resources.displayMetrics.density).toInt() - 48
         for (id in AgendaWidgets.ids(activity)) {
             val info = widgetManager.getAppWidgetInfo(id)
@@ -54,7 +54,7 @@ class WidgetPanel(
                     view.updateAppWidgetSize(null, widthDp, hDp, widthDp, hDp)
                 }
             } catch (e: Exception) { }
-            widgetBox.addView(view, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(activity, hDp)).apply {
+            box.addView(view, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(activity, hDp)).apply {
                 bottomMargin = Ui.dp(activity, 10)
             })
         }
