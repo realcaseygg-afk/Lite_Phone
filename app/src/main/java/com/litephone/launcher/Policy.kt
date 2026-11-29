@@ -211,7 +211,7 @@ object Policy {
         put("Banking & Money", BANKING_APPS + listOf("com.samsung.android.spay", "com.google.android.apps.walletnfcrefapp"))
         put("Food", FOOD_APPS)
         put("Shopping", SHOPPING_APPS)
-        put("Everyday", EVERYDAY_APPS + Weather.WEATHER_APPS + listOf(SETTINGS, "com.ubercab", "me.lyft.android"))
+        put("Everyday", EVERYDAY_APPS + Weather.WEATHER_APPS + listOf(MYCHART, SETTINGS, "com.ubercab", "me.lyft.android"))
         m
     }
 
@@ -300,6 +300,9 @@ object Policy {
         "com.kunzisoft.keepass.libre",
     )
 
+    /** MyChart (Epic): health records, appointments, messages with doctors. */
+    const val MYCHART = "epic.mychart.android"
+
     /** Zotero: research papers library and PDF reader. */
     const val ZOTERO = "org.zotero.android"
 
@@ -326,7 +329,7 @@ object Policy {
     )
 
     /** Bump when adding to the defaults; existing installs get the new apps once. */
-    const val DEFAULTS_VERSION = 17
+    const val DEFAULTS_VERSION = 18
     val ADDED_IN_VERSION = listOf(
         DefaultsUpdate(2, listOf(SETTINGS), inMoreApps = false),
         DefaultsUpdate(3, listOf("com.instructure.candroid", "com.duosecurity.duomobile"), inMoreApps = false),
@@ -346,6 +349,7 @@ object Policy {
         DefaultsUpdate(15, VOICEMAIL_APPS, inMoreApps = false),
         DefaultsUpdate(16, listOf(ZOTERO), inMoreApps = false),
         DefaultsUpdate(17, listOf("com.casey.statreview"), inMoreApps = false),
+        DefaultsUpdate(18, listOf(MYCHART), inMoreApps = false),
     )
 
     class Suggestion(val pkg: String, val group: String, val why: String)
@@ -498,7 +502,7 @@ object Policy {
 
         return (pick(dialer, PHONE) + pick(sms, MESSAGES) + pick(camera, CAMERA) + NAMED_APPS + SETTINGS + FILES_APPS + EVERYDAY_APPS +
             BANKING_APPS + FOOD_APPS + SHOPPING_APPS + AUTHENTICATOR_APPS + NOTES_APPS + PASSWORD_MANAGERS +
-            Weather.WEATHER_APPS + VOICEMAIL_APPS + ZOTERO).distinct()
+            Weather.WEATHER_APPS + VOICEMAIL_APPS + ZOTERO + MYCHART).distinct()
     }
 
     // Keyboards and the default phone app are always allowed. Cached briefly
