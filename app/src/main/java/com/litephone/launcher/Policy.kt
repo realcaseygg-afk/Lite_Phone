@@ -315,6 +315,7 @@ object Policy {
     val MY_APPS = listOf(
         "com.mainichinote.app",                         // 毎日ノート
         "org.scholarsgarden.game",                      // The Scholar's Garden
+        "com.casey.statreview",                         // Stat Review
     )
 
     class DefaultsUpdate(
@@ -325,7 +326,7 @@ object Policy {
     )
 
     /** Bump when adding to the defaults; existing installs get the new apps once. */
-    const val DEFAULTS_VERSION = 16
+    const val DEFAULTS_VERSION = 17
     val ADDED_IN_VERSION = listOf(
         DefaultsUpdate(2, listOf(SETTINGS), inMoreApps = false),
         DefaultsUpdate(3, listOf("com.instructure.candroid", "com.duosecurity.duomobile"), inMoreApps = false),
@@ -344,6 +345,7 @@ object Policy {
         DefaultsUpdate(14, MY_APPS, inMoreApps = false),
         DefaultsUpdate(15, VOICEMAIL_APPS, inMoreApps = false),
         DefaultsUpdate(16, listOf(ZOTERO), inMoreApps = false),
+        DefaultsUpdate(17, listOf("com.casey.statreview"), inMoreApps = false),
     )
 
     class Suggestion(val pkg: String, val group: String, val why: String)
