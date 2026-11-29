@@ -20,6 +20,10 @@ class UpdateActivity : Activity() {
     private class Row(val name: String, val status: String, val candidate: Updater.Candidate?, val ok: Boolean)
 
     private var rows: List<Row> = emptyList()
+    private var tab = 0 // 0 = Updates, 1 = Version history
+    private var history: List<VersionHistory.Entry>? = null
+    private var historyError: String? = null
+    private var historyLoading = false
     private var checking = false
     private lateinit var note: TextView
 
@@ -40,6 +44,25 @@ class UpdateActivity : Activity() {
         }
         c.addView(Ui.text(this, "Updates", 28f, bold = true))
         c.addView(Ui.text(this, "Lite Phone ${BuildConfig.VERSION_NAME} and your own apps.", 16f, Ui.MUTED), Ui.lp(this, 8))
+
+        // Tabs
+        val tabs = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        listOf("Updates", "Version history").forEachIndexed { i, label ->
+            val on = i == tab
+            tabs.addView(Ui.button(this, label, if (on) Ui.ACCENT else Ui.SURFACE, if (on) Ui.BG else Ui.FG) {
+                if (tab != i) { tab = i; render() }
+            }.apply { textSize = 15f }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                if (i == 0) rightMargin = Ui.dp(this@UpdateActivity, 8)
+            })
+        }
+        c.addView(tabs, Ui.lp(this, 16))
+
+        if (tab == 1) {
+            renderHistory(c)
+            c.addView(Ui.button(this, "Back", Ui.BG, Ui.MUTED) { finish() }, Ui.lp(this, 24))
+            Ui.showScrolling(this, c)
+            return
+        }
 
         if (!Updater.canInstall(this)) {
             c.addView(Ui.text(
@@ -91,6 +114,64 @@ class UpdateActivity : Activity() {
 
         c.addView(Ui.button(this, "Back", Ui.BG, Ui.MUTED) { finish() }, Ui.lp(this, 24))
         Ui.showScrolling(this, c)
+    }
+
+    private fun renderHistory(c: LinearLayout) {
+        val list = history ?: VersionHistory.cached(this)
+        if (history == null && !historyLoading) loadHistory()
+        if (list == null) {
+            c.addView(Ui.text(this, historyError ?: "Loading the version history…", 15f, if (historyError != null) Ui.WARN else Ui.MUTED), Ui.lp(this, 20))
+            if (historyError != null) c.addView(Ui.smallButton(this, "Try again") { historyError = null; loadHistory() }, Ui.lp(this, 8))
+            return
+        }
+        val mine = VersionHistory.installedBuild()
+        val newest = list.maxOfOrNull { it.build } ?: 0
+        c.addView(Ui.text(
+            this,
+            when {
+                mine == 0 -> "Every build of Lite Phone, newest first."
+                mine >= newest -> "You have the newest build ($mine)."
+                else -> "You have build $mine. Newer builds are marked \u2605 \u2014 get them on the Updates tab."
+            },
+            14f, Ui.MUTED
+        ), Ui.lp(this, 16))
+        for (e in list) {
+            val title = "Build ${e.build}" + (if (e.date != null) "  \u00B7  ${e.date}" else "") +
+                when {
+                    e.build == mine -> "   (installed)"
+                    mine in 1 until e.build -> "   \u2605 new"
+                    else -> ""
+                }
+            val card = Ui.column(this).apply {
+                val pad = Ui.dp(this@UpdateActivity, 14)
+                setPadding(pad, pad - 2, pad, pad)
+                background = Ui.rounded(if (e.build == mine) Ui.CHIP else Ui.SURFACE, Ui.dp(this@UpdateActivity, 14).toFloat())
+                addView(Ui.text(this@UpdateActivity, title, 16f, if (e.build == mine) Ui.ACCENT else Ui.FG, bold = true))
+                for (change in e.changes) {
+                    addView(Ui.text(this@UpdateActivity, "\u2022  $change", 14.5f,
+                        if (change.contains("crash", ignoreCase = true) && change.startsWith("Has")) Ui.WARN else Ui.MUTED),
+                        Ui.lp(this@UpdateActivity, 4))
+                }
+            }
+            c.addView(card, Ui.lp(this, 10))
+        }
+    }
+
+    private fun loadHistory() {
+        historyLoading = true
+        Thread {
+            val (list, err) = try {
+                VersionHistory.load(this) to null
+            } catch (e: Exception) {
+                null to (e.message ?: "Couldn't load the version history.")
+            }
+            runOnUiThread {
+                historyLoading = false
+                if (list != null) history = list
+                historyError = err
+                if (!isDestroyed && tab == 1) render()
+            }
+        }.start()
     }
 
     private fun rowView(r: Row): LinearLayout {

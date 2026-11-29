@@ -19,6 +19,9 @@ android {
         buildConfigField("String", "UPDATE_URL", "\"https://github.com/$repo/releases/latest/download/LitePhone.apk\"")
         // The list of your other apps that Updates can update (my-apps.json in this repo).
         buildConfigField("String", "APPS_LIST_URL", "\"https://raw.githubusercontent.com/$repo/HEAD/my-apps.json\"")
+        // Version history: hand-written notes, plus each release's automatic notes.
+        buildConfigField("String", "CHANGELOG_URL", "\"https://raw.githubusercontent.com/$repo/HEAD/changelog.json\"")
+        buildConfigField("String", "RELEASES_API", "\"https://api.github.com/repos/$repo/releases?per_page=100\"")
     }
 
     buildFeatures {

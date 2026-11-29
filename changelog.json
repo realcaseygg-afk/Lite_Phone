@@ -1,0 +1,350 @@
+{
+  "builds": [
+    {
+      "build": 55,
+      "changes": [
+        "Version history tab on the Updates page: every build and what it changed"
+      ]
+    },
+    {
+      "build": 54,
+      "changes": [
+        "Fixed: Lite Phone crashing as soon as it opened (builds 49–53)",
+        "Every build is now started on a test phone before it's published"
+      ]
+    },
+    {
+      "build": 53,
+      "changes": [
+        "Behind the scenes: crash testing",
+        "Has a start-up crash. Update to 54 or later."
+      ]
+    },
+    {
+      "build": 52,
+      "changes": [
+        "Behind the scenes: the home screen code was reorganised",
+        "Has a start-up crash. Update to 54 or later."
+      ]
+    },
+    {
+      "build": 50,
+      "changes": [
+        "GitHub and Canvas tokens are encrypted on the phone",
+        "Automatic tests before each build",
+        "Has a start-up crash. Update to 54 or later."
+      ]
+    },
+    {
+      "build": 49,
+      "changes": [
+        "Daily update check on Wi-Fi, with a dot on ⚙ Settings",
+        "Update all: installs every ready update, Lite Phone last",
+        "Has a start-up crash. Update to 54 or later."
+      ]
+    },
+    {
+      "build": 48,
+      "changes": [
+        "Keep Lite Phone running: battery exemption step",
+        "Alerts if the blocker or notification access turns off",
+        "Back up and restore settings"
+      ]
+    },
+    {
+      "build": 47,
+      "changes": [
+        "Faster: app icons and names are cached",
+        "Blocker checks are quicker",
+        "Fewer home screen redraws",
+        "Screen time is worked out once and shared"
+      ]
+    },
+    {
+      "build": 46,
+      "changes": [
+        "Allowed MyChart (Everyday)"
+      ]
+    },
+    {
+      "build": 45,
+      "changes": [
+        "Stat Review updates from its versioned releases"
+      ]
+    },
+    {
+      "build": 44,
+      "changes": [
+        "Updates can use a release tag; Stat Review added to Updates"
+      ]
+    },
+    {
+      "build": 43,
+      "changes": [
+        "Typo fix in the instructions. Nothing changes on the phone."
+      ]
+    },
+    {
+      "build": 42,
+      "changes": [
+        "Allowed Stat Review (My Apps)"
+      ]
+    },
+    {
+      "build": 41,
+      "changes": [
+        "Hotspot works: Android's tethering helpers are allowed"
+      ]
+    },
+    {
+      "build": 40,
+      "changes": [
+        "The Play Store opens during a web pass"
+      ]
+    },
+    {
+      "build": 39,
+      "changes": [
+        "Allowed Zotero (School)"
+      ]
+    },
+    {
+      "build": 38,
+      "changes": [
+        "Dock: most used apps, or four apps you choose"
+      ]
+    },
+    {
+      "build": 37,
+      "changes": [
+        "Unread message and email previews kept for the cards"
+      ]
+    },
+    {
+      "build": 36,
+      "changes": [
+        "Command bar: call, text, timer, alarm, weather",
+        "日本語 mode and a word of the day",
+        "Garden: a flower for each day under your screen-time goal",
+        "Morning and evening cards",
+        "Paper theme, with Auto day/night"
+      ]
+    },
+    {
+      "build": 35,
+      "changes": [
+        "App widgets on the Agenda page (e.g. the Canvas widget)"
+      ]
+    },
+    {
+      "build": 34,
+      "changes": [
+        "Canvas setup on the Agenda: connect with a token"
+      ]
+    },
+    {
+      "build": 33,
+      "changes": [
+        "Allowed visual voicemail apps"
+      ]
+    },
+    {
+      "build": 32,
+      "changes": [
+        "New home screen: category tiles and a dock of your 4 most used apps",
+        "Second page: Agenda with your calendar"
+      ]
+    },
+    {
+      "build": 31,
+      "changes": [
+        "Tapping the weather refreshes it and opens a weather app"
+      ]
+    },
+    {
+      "build": 30,
+      "changes": [
+        "Allowed The Scholar's Garden",
+        "New My Apps category"
+      ]
+    },
+    {
+      "build": 29,
+      "changes": [
+        "Weather next to the clock",
+        "Allowed weather apps"
+      ]
+    },
+    {
+      "build": 28,
+      "changes": [
+        "Allowed Kindle"
+      ]
+    },
+    {
+      "build": 27,
+      "changes": [
+        "Samsung Wallet blocked (no more swipe-up), Google Wallet allowed"
+      ]
+    },
+    {
+      "build": 26,
+      "changes": [
+        "Samsung Modes and Routines always allowed"
+      ]
+    },
+    {
+      "build": 25,
+      "changes": [
+        "New Arrange: drag to reorder, one category at a time"
+      ]
+    },
+    {
+      "build": 24,
+      "changes": [
+        "Instructions clarified. Nothing changes on the phone."
+      ]
+    },
+    {
+      "build": 23,
+      "changes": [
+        "Count bubbles only for calls and texts",
+        "Food app notifications are silenced"
+      ]
+    },
+    {
+      "build": 22,
+      "changes": [
+        "Autofill and passkeys work: your chosen password manager is always allowed"
+      ]
+    },
+    {
+      "build": 21,
+      "changes": [
+        "Allowed notes and to-do apps, in a new Notes & Tasks category"
+      ]
+    },
+    {
+      "build": 20,
+      "changes": [
+        "Allowed authenticator apps, in a new Sign-in & Security category"
+      ]
+    },
+    {
+      "build": 19,
+      "changes": [
+        "Updates also covers your own apps, from public or private GitHub repos"
+      ]
+    },
+    {
+      "build": 18,
+      "changes": [
+        "Android's package installer is always allowed"
+      ]
+    },
+    {
+      "build": 17,
+      "changes": [
+        "Allowed 毎日ノート"
+      ]
+    },
+    {
+      "build": 16,
+      "changes": [
+        "Fixed updates being cancelled (INSTALL_FAILED_ABORTED)"
+      ]
+    },
+    {
+      "build": 15,
+      "changes": [
+        "Web pass: browsers for 30 minutes, twice a day"
+      ]
+    },
+    {
+      "build": 14,
+      "changes": [
+        "Search bar on the home screen",
+        "Notifications from blocked apps are cleared"
+      ]
+    },
+    {
+      "build": 13,
+      "changes": [
+        "The bottom of the home screen is just ⚙ Settings; passcode and My use moved into it"
+      ]
+    },
+    {
+      "build": 12,
+      "changes": [
+        "Allowed Gmail"
+      ]
+    },
+    {
+      "build": 11,
+      "changes": [
+        "Behind the scenes: the signing key moved to a safe place. Nothing changes on the phone."
+      ]
+    },
+    {
+      "build": 9,
+      "changes": [
+        "Home screen lists categories; tap one to see its apps",
+        "Fixed the screen going black when swiping"
+      ]
+    },
+    {
+      "build": 8,
+      "changes": [
+        "Allowed banking, food and shopping apps"
+      ]
+    },
+    {
+      "build": 7,
+      "changes": [
+        "Updates: install new Lite Phone builds without the passcode"
+      ]
+    },
+    {
+      "build": 6,
+      "changes": [
+        "Removed texted unlock codes"
+      ]
+    },
+    {
+      "build": 5,
+      "changes": [
+        "Customize: wallpaper, accent colour, icons, text size, font and clock"
+      ]
+    },
+    {
+      "build": 4,
+      "changes": [
+        "More apps list for the passcode holder",
+        "Reorder your apps",
+        "Counts for missed calls and unread texts",
+        "My use: screen time on the phone"
+      ]
+    },
+    {
+      "build": 3,
+      "changes": [
+        "Added Canvas and Duo Mobile",
+        "Suggested school and everyday apps the passcode holder can turn on"
+      ]
+    },
+    {
+      "build": 2,
+      "changes": [
+        "Settings opens now",
+        "The Settings pages that could switch Lite Phone off stay locked"
+      ]
+    },
+    {
+      "build": 1,
+      "changes": [
+        "First version: a home screen that only opens Phone, Messages, Camera, Spotify, Audible, Claude, ChatGPT and Outlook",
+        "Locked with a passcode; the passcode holder can unlock for a while or change the apps"
+      ]
+    }
+  ]
+}
