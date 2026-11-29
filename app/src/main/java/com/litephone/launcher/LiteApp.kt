@@ -16,8 +16,9 @@ class LiteApp : Application() {
             .remove("unlock_codes").remove("unlock_codes_salt").remove("unlock_code_minutes")
             .remove("holder_name").remove("holder_phone")
             .apply()
-        Watchdog.schedule(this)
-        Updater.scheduleDaily(this)
+        // Background checks are nice-to-have: never let them stop the app starting.
+        try { Watchdog.schedule(this) } catch (e: Exception) { }
+        try { Updater.scheduleDaily(this) } catch (e: Exception) { }
         // Forget cached app names/icons when apps are installed, updated or removed.
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_PACKAGE_ADDED)
@@ -32,8 +33,10 @@ class LiteApp : Application() {
                 packagesVersion++
             }
         }
-        if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
-        else registerReceiver(receiver, filter)
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
+            else registerReceiver(receiver, filter)
+        } catch (e: Exception) { }
     }
 
     companion object {

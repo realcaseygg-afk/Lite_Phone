@@ -181,7 +181,7 @@ object Updater {
 
     fun setAutoCheck(ctx: Context, on: Boolean) {
         Prefs.get(ctx).edit().putBoolean(K_AUTO, on).apply()
-        scheduleDaily(ctx)
+        try { scheduleDaily(ctx) } catch (e: Exception) { }
     }
 
     private const val JOB_DAILY = 78

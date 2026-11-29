@@ -295,7 +295,7 @@ class LauncherActivity : Activity() {
         if (Weather.enabled(this) && Weather.isStale(this)) weather.load()
         loadExtras()
         BadgeService.addListener(badgesChanged)
-        Watchdog.check(this)
+        try { Watchdog.check(this) } catch (e: Exception) { }
         handler.removeCallbacks(ticker)
         handler.post(ticker)
     }

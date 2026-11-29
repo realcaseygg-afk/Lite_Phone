@@ -43,6 +43,33 @@ jobs:
       - name: Rename APK
         run: cp app/build/outputs/apk/release/app-release.apk LitePhone.apk
 
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # Start the app on an emulator; don't publish a build that crashes.
+      - name: Crash test on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: |
+            adb install -r LitePhone.apk
+            adb logcat -c
+            adb shell am start -W -n com.litephone.launcher/.LauncherActivity; sleep 12
+            adb shell cmd role add-role-holder android.app.role.HOME com.litephone.launcher || true
+            adb shell input keyevent KEYCODE_HOME; sleep 8
+            adb shell am start -n com.litephone.launcher/.OptionsActivity || true; sleep 4
+            adb shell am start -n com.litephone.launcher/.UpdateActivity || true; sleep 4
+            adb shell cmd jobscheduler run -f com.litephone.launcher 77 || true; sleep 4
+            adb logcat -d -b crash > crash.txt || true
+            if grep -q "com.litephone.launcher" crash.txt; then echo "::error::Lite Phone crashed on the emulator"; cat crash.txt; exit 1; fi
+            echo "No crashes."
+
       - uses: actions/upload-artifact@v4
         with:
           name: LitePhone-apk
