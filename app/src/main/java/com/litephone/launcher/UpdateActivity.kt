@@ -54,10 +54,30 @@ class UpdateActivity : Activity() {
         note = Ui.text(this, "", 14f, Ui.MUTED)
         c.addView(note, Ui.lp(this, 6))
 
+        val waiting = Updater.readyNames(this)
+        if (rows.isEmpty() && waiting.isNotEmpty() && !checking) {
+            c.addView(Ui.text(this, "The daily check found: ${waiting.joinToString(", ")}. Tap Check to get them.", 15f, Ui.ACCENT), Ui.lp(this, 10))
+        }
         for (r in rows) c.addView(rowView(r), Ui.lp(this, 10))
-        if (rows.any { it.candidate != null } && rows.any { it.candidate?.pkg == packageName }) {
+        val updates = rows.mapNotNull { it.candidate }.filter { !it.isNew }
+        if (updates.size > 1) {
+            c.addView(Ui.button(this, "Update all (${updates.size})", Ui.SURFACE, Ui.ACCENT) {
+                if (!Updater.canInstall(this)) {
+                    Toast.makeText(this, "Updates aren't allowed yet. See the note at the top.", Toast.LENGTH_LONG).show()
+                } else {
+                    Toast.makeText(this, "Installing ${updates.size} updates, Lite Phone last…", Toast.LENGTH_SHORT).show()
+                    Updater.installAll(this, updates)
+                }
+            }, Ui.lp(this, 12))
+        } else if (rows.any { it.candidate != null } && rows.any { it.candidate?.pkg == packageName }) {
             c.addView(Ui.text(this, "Tip: install your other apps first. Lite Phone restarts when it updates.", 13f, Ui.MUTED), Ui.lp(this, 6))
         }
+
+        val auto = Updater.autoCheck(this)
+        c.addView(Ui.button(this, if (auto) "Daily check on Wi-Fi: on" else "Daily check on Wi-Fi: off", Ui.SURFACE, if (auto) Ui.FG else Ui.MUTED) {
+            Updater.setAutoCheck(this, !auto); render()
+        }, Ui.lp(this, 20))
+        c.addView(Ui.text(this, "Once a day on Wi-Fi, looks for updates and puts a dot on \u2699 Settings. Nothing installs without you.", 13f, Ui.MUTED), Ui.lp(this, 6))
 
         c.addView(Ui.button(this, "Install from a file", Ui.SURFACE, Ui.FG) { pickFile() }, Ui.lp(this, 20))
         c.addView(Ui.text(
@@ -130,32 +150,8 @@ class UpdateActivity : Activity() {
         render()
         note.text = "Checking Lite Phone and your apps…"
         Thread {
-            val out = ArrayList<Row>()
-            // Your other apps
-            try {
-                for (src in Updater.fetchAppList(this)) {
-                    out.add(try {
-                        val cand = Updater.check(this, Updater.downloadApp(this, src), src.pkg)
-                        when {
-                            cand == null -> Row(src.name, "Up to date", null, true)
-                            cand.isNew -> Row(src.name, "Not installed. Version ${cand.versionName} available.", cand, true)
-                            else -> Row(src.name, "Update ready: version ${cand.versionName}", cand, true)
-                        }
-                    } catch (e: Exception) {
-                        Row(src.name, e.message ?: "Couldn't check", null, false)
-                    })
-                }
-            } catch (e: Exception) {
-                out.add(Row("Your apps", "Couldn't read the app list (my-apps.json): ${e.message}", null, false))
-            }
-            // Lite Phone last, since installing it restarts this screen
-            out.add(try {
-                val cand = Updater.check(this, Updater.downloadLitePhone(this), packageName)
-                if (cand == null) Row("Lite Phone", "Up to date (${BuildConfig.VERSION_NAME})", null, true)
-                else Row("Lite Phone", "Update ready: ${cand.versionName}", cand, true)
-            } catch (e: Exception) {
-                Row("Lite Phone", e.message ?: "Couldn't check", null, false)
-            })
+            // Lite Phone comes last, since installing it restarts this screen.
+            val out = Updater.checkAll(this).map { Row(it.name, it.status, it.candidate, it.ok) }
             runOnUiThread {
                 checking = false
                 rows = out

@@ -137,6 +137,101 @@ object Updater {
         return Candidate(file, pkg, label, code, archive.versionName ?: code.toString(), isNew = false)
     }
 
+    /** One app's result from [checkAll]. */
+    class Checked(val name: String, val status: String, val candidate: Candidate?, val ok: Boolean)
+
+    /** Checks your apps from my-apps.json, then Lite Phone (always last). Network: call off the main thread. */
+    fun checkAll(ctx: Context): List<Checked> {
+        val out = ArrayList<Checked>()
+        try {
+            for (src in fetchAppList(ctx)) {
+                out.add(try {
+                    val cand = check(ctx, downloadApp(ctx, src), src.pkg)
+                    when {
+                        cand == null -> Checked(src.name, "Up to date", null, true)
+                        cand.isNew -> Checked(src.name, "Not installed. Version ${cand.versionName} available.", cand, true)
+                        else -> Checked(src.name, "Update ready: version ${cand.versionName}", cand, true)
+                    }
+                } catch (e: Exception) {
+                    Checked(src.name, e.message ?: "Couldn't check", null, false)
+                })
+            }
+        } catch (e: Exception) {
+            out.add(Checked("Your apps", "Couldn't read the app list (my-apps.json): ${e.message}", null, false))
+        }
+        out.add(try {
+            val cand = check(ctx, downloadLitePhone(ctx), ctx.packageName)
+            if (cand == null) Checked("Lite Phone", "Up to date (${BuildConfig.VERSION_NAME})", null, true)
+            else Checked("Lite Phone", "Update ready: ${cand.versionName}", cand, true)
+        } catch (e: Exception) {
+            Checked("Lite Phone", e.message ?: "Couldn't check", null, false)
+        })
+        // Remember what's waiting (updates only, not apps you haven't installed) for the dot.
+        setReady(ctx, out.mapNotNull { r -> r.candidate?.takeIf { !it.isNew }?.label })
+        return out
+    }
+
+    // ---- "Update ready" dot ----
+
+    private const val K_READY = "updates_ready"
+    private const val K_AUTO = "updates_auto"
+
+    fun readyNames(ctx: Context): List<String> =
+        (Prefs.get(ctx).getString(K_READY, null) ?: "").split('\n').filter { it.isNotBlank() }
+
+    fun setReady(ctx: Context, names: List<String>) =
+        Prefs.get(ctx).edit().putString(K_READY, names.joinToString("\n")).apply()
+
+    fun autoCheck(ctx: Context) = Prefs.get(ctx).getBoolean(K_AUTO, true)
+
+    fun setAutoCheck(ctx: Context, on: Boolean) {
+        Prefs.get(ctx).edit().putBoolean(K_AUTO, on).apply()
+        scheduleDaily(ctx)
+    }
+
+    private const val JOB_DAILY = 78
+
+    /** Once a day on Wi-Fi: look for updates and light the dot on ⚙ Settings. */
+    fun scheduleDaily(ctx: Context) {
+        val js = ctx.getSystemService(android.app.job.JobScheduler::class.java) ?: return
+        if (!autoCheck(ctx)) { js.cancel(JOB_DAILY); return }
+        if (js.getPendingJob(JOB_DAILY) != null) return
+        js.schedule(
+            android.app.job.JobInfo.Builder(JOB_DAILY, android.content.ComponentName(ctx, UpdateCheckJob::class.java))
+                .setPeriodic(24 * 60 * 60 * 1000L)
+                .setRequiredNetworkType(android.app.job.JobInfo.NETWORK_TYPE_UNMETERED)
+                .setPersisted(true)
+                .build()
+        )
+    }
+
+    // ---- Update all ----
+
+    private val queue = java.util.ArrayDeque<Candidate>()
+
+    /** Installs one after another: your apps first, Lite Phone last (it restarts). */
+    fun installAll(ctx: Context, candidates: List<Candidate>) {
+        val app = ctx.applicationContext
+        synchronized(queue) {
+            queue.clear()
+            queue.addAll(candidates.filter { it.pkg != app.packageName })
+            queue.addAll(candidates.filter { it.pkg == app.packageName })
+        }
+        installNext(app)
+    }
+
+    /** Called when an install finishes (either way). */
+    fun installNext(ctx: Context) {
+        val next = synchronized(queue) { queue.pollFirst() } ?: return
+        Thread {
+            try {
+                install(ctx, next)
+            } catch (e: Exception) {
+                installNext(ctx)
+            }
+        }.start()
+    }
+
     fun install(ctx: Context, candidate: Candidate) {
         val installer = ctx.packageManager.packageInstaller
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
@@ -251,7 +346,11 @@ class InstallResultReceiver : BroadcastReceiver() {
                 } catch (e: Exception) { }
             }
             // If Lite Phone itself was updated, this process is already gone.
-            PackageInstaller.STATUS_SUCCESS -> Toast.makeText(ctx, "$label updated", Toast.LENGTH_SHORT).show()
+            PackageInstaller.STATUS_SUCCESS -> {
+                Toast.makeText(ctx, "$label updated", Toast.LENGTH_SHORT).show()
+                Updater.setReady(ctx, Updater.readyNames(ctx) - label)
+                Updater.installNext(ctx)
+            }
             else -> {
                 val msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: "unknown error"
                 val help = when (status) {
@@ -264,7 +363,21 @@ class InstallResultReceiver : BroadcastReceiver() {
                     else -> "$label update failed: $msg"
                 }
                 Toast.makeText(ctx, help, Toast.LENGTH_LONG).show()
+                Updater.installNext(ctx)
             }
         }
     }
+}
+
+/** The daily background update check. */
+class UpdateCheckJob : android.app.job.JobService() {
+    override fun onStartJob(params: android.app.job.JobParameters?): Boolean {
+        Thread {
+            try { Updater.checkAll(this) } catch (e: Exception) { }
+            jobFinished(params, false)
+        }.start()
+        return true
+    }
+
+    override fun onStopJob(params: android.app.job.JobParameters?) = true
 }

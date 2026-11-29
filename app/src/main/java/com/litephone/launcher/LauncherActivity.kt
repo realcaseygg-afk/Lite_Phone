@@ -387,11 +387,22 @@ class LauncherActivity : Activity() {
         }
         search.hint = Look.t(this, "Search apps, or try: call, text, timer, ?", "アプリを検索・コマンド")
         agendaTitleText.text = Look.t(this, "Agenda", "予定")
-        (bottomBar.getChildAt(0) as? TextView)?.text = Look.t(this, "\u2699 Settings", "\u2699 設定")
+        updateSettingsDot()
         (bottomBar.getChildAt(0) as? TextView)?.let {
             it.setTextColor(if (shadow) Ui.SUBTLE else Ui.MUTED)
             shade(it)
         }
+    }
+
+    /** "⚙ Settings", with an accent dot when the daily check found updates. */
+    private fun updateSettingsDot() {
+        val t = bottomBar.getChildAt(0) as? TextView ?: return
+        val base = Look.t(this, "\u2699 Settings", "\u2699 設定")
+        if (Updater.readyNames(this).isEmpty()) { t.text = base; return }
+        val s = android.text.SpannableString("$base  \u25CF")
+        s.setSpan(android.text.style.ForegroundColorSpan(Ui.ACCENT), s.length - 1, s.length, 0)
+        t.text = s
+        t.contentDescription = "$base, updates ready"
     }
 
     /** Tiles sit on a slightly see-through card so wallpapers show through. */

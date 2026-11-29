@@ -17,6 +17,7 @@ class LiteApp : Application() {
             .remove("holder_name").remove("holder_phone")
             .apply()
         Watchdog.schedule(this)
+        Updater.scheduleDaily(this)
         // Forget cached app names/icons when apps are installed, updated or removed.
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_PACKAGE_ADDED)

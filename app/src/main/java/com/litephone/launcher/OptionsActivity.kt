@@ -45,7 +45,8 @@ class OptionsActivity : Activity() {
             open(CanvasSetupActivity::class.java)
         }
         item("Arrange apps and categories") { open(ArrangeActivity::class.java) }
-        item("Updates") { open(UpdateActivity::class.java) }
+        val ready = Updater.readyNames(this)
+        item(if (ready.isEmpty()) "Updates" else "Updates \u25CF ${ready.size} ready") { open(UpdateActivity::class.java) }
         item("Back up and restore settings") { BackupActivity.open(this) }
         if (!Watchdog.ignoresBatteryLimits(this)) {
             item("\u26A1 Keep Lite Phone running") {
