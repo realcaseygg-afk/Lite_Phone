@@ -442,7 +442,7 @@ object Policy {
     fun isAllowed(ctx: Context, pkg: String, className: String?): Boolean {
         if (pkg == ctx.packageName) return true
         if (pkg in ALWAYS_ALLOWED) return true
-        if (pkg in Prefs.allowedList(ctx)) return true
+        if (pkg in Prefs.allowedSet(ctx)) return true
         if (pkg in systemHelpers(ctx)) return true
         if (pkg in INSTALLERS) return true
         if (WebPass.isActive(ctx) && (pkg in WebPass.browsers(ctx) ||
@@ -507,8 +507,8 @@ object Policy {
 
     // Keyboards and the default phone app are always allowed. Cached briefly
     // because this runs on every app switch.
-    private var helpersCache: Set<String> = emptySet()
-    private var helpersAt = 0L
+    @Volatile private var helpersCache: Set<String> = emptySet()
+    @Volatile private var helpersAt = 0L
 
     private fun systemHelpers(ctx: Context): Set<String> {
         val now = SystemClock.elapsedRealtime()
@@ -536,16 +536,48 @@ object Policy {
         return set
     }
 
-    private fun homePackages(ctx: Context): Set<String> =
-        ctx.packageManager.queryIntentActivities(
+    @Volatile private var homeCache: Set<String>? = null
+
+    private fun homePackages(ctx: Context): Set<String> = homeCache
+        ?: ctx.packageManager.queryIntentActivities(
             Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0
-        ).map { it.activityInfo.packageName }.toSet()
+        ).map { it.activityInfo.packageName }.toSet().also { homeCache = it }
+
+    /**
+     * Apps were installed, removed or updated: forget everything cached about them.
+     * Called from LiteApp's package-change receiver.
+     */
+    fun onPackagesChanged() {
+        synchronized(entryCache) { entryCache.clear() }
+        homeCache = null
+        synchronized(tetherCache) { tetherCache.clear() }
+        defaultHomeAt = 0L
+        helpersAt = 0L
+        WebPass.forgetBrowsers()
+    }
 
     // ---- Home screen entries ---------------------------------------------------
 
-    class AppEntry(val pkg: String, val label: String, val icon: Drawable, val intent: Intent)
+    /**
+     * An app's label, icon and launch intent. Built once and cached; [icon] and
+     * [intent] hand out fresh copies so callers can tint or add flags freely.
+     */
+    class AppEntry(val pkg: String, val label: String, private val baseIcon: Drawable, private val baseIntent: Intent) {
+        val icon: Drawable get() = baseIcon.constantState?.newDrawable()?.mutate() ?: baseIcon
+        val intent: Intent get() = Intent(baseIntent)
+    }
+
+    // pkg -> entry, or null for "not launchable" (cached too, so we don't keep asking).
+    private val entryCache = HashMap<String, AppEntry?>()
 
     fun entryFor(ctx: Context, pkg: String): AppEntry? {
+        synchronized(entryCache) { if (entryCache.containsKey(pkg)) return entryCache[pkg] }
+        val made = buildEntry(ctx, pkg)
+        synchronized(entryCache) { entryCache[pkg] = made }
+        return made
+    }
+
+    private fun buildEntry(ctx: Context, pkg: String): AppEntry? {
         val pm = ctx.packageManager
         val intent = pm.getLaunchIntentForPackage(pkg) ?: return null
         val info = try {
@@ -561,8 +593,7 @@ object Policy {
     fun allowedEntries(ctx: Context): List<AppEntry> =
         Prefs.allowedList(ctx).mapNotNull { entryFor(ctx, it) }
 
-    fun isLaunchable(ctx: Context, pkg: String): Boolean =
-        ctx.packageManager.getLaunchIntentForPackage(pkg) != null
+    fun isLaunchable(ctx: Context, pkg: String): Boolean = entryFor(ctx, pkg) != null
 
     /** Every app that has an icon in the normal app drawer. */
     fun launchableApps(ctx: Context): List<AppEntry> {
@@ -592,12 +623,20 @@ object Policy {
         return enabled.split(':').any { ComponentName.unflattenFromString(it) == me }
     }
 
+    // Checked on many app switches, so remembered for 10 seconds.
+    @Volatile private var defaultHomeAt = 0L
+    @Volatile private var defaultHome = false
+
     fun isDefaultHome(ctx: Context): Boolean {
+        val now = SystemClock.elapsedRealtime()
+        if (now - defaultHomeAt < 10_000 && defaultHomeAt != 0L) return defaultHome
         val res = ctx.packageManager.resolveActivity(
             Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),
             PackageManager.MATCH_DEFAULT_ONLY
         )
-        return res?.activityInfo?.packageName == ctx.packageName
+        defaultHome = res?.activityInfo?.packageName == ctx.packageName
+        defaultHomeAt = now
+        return defaultHome
     }
 
     fun isUninstallProtected(ctx: Context): Boolean =

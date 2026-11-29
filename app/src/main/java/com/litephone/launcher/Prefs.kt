@@ -38,10 +38,13 @@ object Prefs {
                 .apply()
             return defaults
         }
-        var list = saved.split(',').filter { it.isNotBlank() }
         // Apps added to the defaults in later versions get added once to existing installs.
         val legacy = if (sp.getBoolean(LEGACY_SETTINGS_ADDED, false)) 2 else 1
         val version = sp.getInt(KEY_DEFAULTS_VERSION, legacy)
+        // Fast path: checked on every app switch, so reuse the parsed list.
+        parsed?.let { (raw, list) -> if (raw == saved && version >= Policy.DEFAULTS_VERSION) return list }
+        var list = saved.split(',').filter { it.isNotBlank() }
+        if (version >= Policy.DEFAULTS_VERSION) parsed = saved to list
         if (version < Policy.DEFAULTS_VERSION) {
             val more = moreSet(ctx).toMutableSet()
             for (update in Policy.ADDED_IN_VERSION) {
@@ -57,6 +60,16 @@ object Prefs {
                 .apply()
         }
         return list
+    }
+
+    @Volatile private var parsed: Pair<String, List<String>>? = null
+    @Volatile private var setCache: Pair<List<String>, Set<String>>? = null
+
+    /** The allowed apps as a set, for quick "is this allowed?" checks. */
+    fun allowedSet(ctx: Context): Set<String> {
+        val list = allowedList(ctx)
+        setCache?.let { (l, s) -> if (l === list) return s }
+        return list.toSet().also { setCache = list to it }
     }
 
     fun setAllowedList(ctx: Context, packages: List<String>) {

@@ -47,8 +47,14 @@ class BadgeService : NotificationListenerService(), android.content.SharedPrefer
             "com.samsung.android.incallui", "com.android.incallui",
         )
 
-        private fun publish(newCounts: Map<String, Int>) {
+        private var lastInboxKey = 0
+
+        private fun publish(newCounts: Map<String, Int>, inboxKey: Int = 0) {
+            // Music, downloads etc. update their notifications constantly; only
+            // redraw the home screen when a number (or the inbox) actually changed.
+            if (newCounts == counts && inboxKey == lastInboxKey) return
             counts = newCounts
+            lastInboxKey = inboxKey
             main.post { listeners.toList().forEach { it() } }
         }
     }
@@ -60,13 +66,16 @@ class BadgeService : NotificationListenerService(), android.content.SharedPrefer
 
     override fun onListenerDisconnected() {
         Prefs.get(this).unregisterOnSharedPreferenceChangeListener(this)
-        publish(emptyMap())
+        publish(emptyMap(), -1)
     }
 
     /** Locked again, or the allowed apps changed: tidy the shade. */
     override fun onSharedPreferenceChanged(sp: android.content.SharedPreferences?, key: String?) {
-        main.post { recount() }
+        // Many settings are saved in bursts (weather, dock, look); count once afterwards.
+        main.removeCallbacks(recountSoon)
+        main.postDelayed(recountSoon, 250)
     }
+    private val recountSoon = Runnable { recount() }
     override fun onNotificationPosted(sbn: android.service.notification.StatusBarNotification?) = recount()
     override fun onNotificationRemoved(sbn: android.service.notification.StatusBarNotification?) = recount()
 
@@ -111,7 +120,7 @@ class BadgeService : NotificationListenerService(), android.content.SharedPrefer
             map[pkg] = (map[pkg] ?: 0) + maxOf(1, n.number)
         }
         inbox = items.sortedByDescending { it.time }
-        publish(map)
+        publish(map, inbox.fold(17) { h, i -> h * 31 + (i.pkg + i.title + i.text + i.time).hashCode() })
     }
 
     private fun inboxItem(pkg: String, n: Notification, time: Long): InboxItem? {

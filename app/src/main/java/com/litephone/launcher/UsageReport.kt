@@ -70,6 +70,44 @@ object UsageReport {
         return Result(totals.filterKeys { it != own && it !in IGNORED && it != "" }, pickups)
     }
 
+    // ---- Shared per-day cache (garden, dock, evening card, My use) ----
+
+    // Finished days never change, so they're kept; today is reused for a minute.
+    private val pastDays = HashMap<java.time.LocalDate, Result>()
+    private var todayCache: Pair<Long, Result>? = null
+    private var todayDate: java.time.LocalDate? = null
+
+    /** Screen time for one calendar day (today = so far). Call off the main thread. */
+    @Synchronized
+    fun day(ctx: Context, day: java.time.LocalDate): Result {
+        val zone = java.time.ZoneId.systemDefault()
+        val today = java.time.LocalDate.now(zone)
+        val start = day.atStartOfDay(zone).toInstant().toEpochMilli()
+        if (day == today) {
+            val now = System.currentTimeMillis()
+            todayCache?.let { (at, r) -> if (todayDate == today && now - at < 60_000) return r }
+            return compute(ctx, start, now).also { todayCache = now to it; todayDate = today }
+        }
+        pastDays[day]?.let { return it }
+        val end = day.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+        val r = compute(ctx, start, end)
+        if (day < today) {
+            pastDays[day] = r
+            pastDays.keys.filter { it < today.minusDays(31) }.forEach { pastDays.remove(it) }
+        }
+        return r
+    }
+
+    /** Per-app screen time over the last [days] days including today, from the day cache. */
+    fun lastDays(ctx: Context, days: Int): Map<String, Long> {
+        val today = java.time.LocalDate.now()
+        val sum = HashMap<String, Long>()
+        for (ago in 0 until days) {
+            for ((pkg, ms) in day(ctx, today.minusDays(ago.toLong())).perApp) sum[pkg] = (sum[pkg] ?: 0L) + ms
+        }
+        return sum
+    }
+
     fun label(ctx: Context, pkg: String): String = try {
         val pm = ctx.packageManager
         pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString()

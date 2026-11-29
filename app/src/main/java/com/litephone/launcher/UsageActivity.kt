@@ -42,11 +42,9 @@ class UsageActivity : Activity() {
     }.timeInMillis
 
     private fun load(): Data {
-        val now = System.currentTimeMillis()
+        val today = java.time.LocalDate.now()
         val days = (6 downTo 0).map { ago ->
-            val begin = startOfDay(ago)
-            val end = if (ago == 0) now else startOfDay(ago - 1)
-            begin to UsageReport.compute(this, begin, end)
+            startOfDay(ago) to UsageReport.day(this, today.minusDays(ago.toLong()))
         }
         val blocked = BlockLog.since(this, startOfDay(6))
         val blockedToday = blocked.count { it.first >= startOfDay(0) }

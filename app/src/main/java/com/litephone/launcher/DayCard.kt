@@ -49,8 +49,7 @@ object DayCard {
             Card(key, Look.t(ctx, "Good morning", "おはようございます"), lines)
         } else {
             if (UsageReport.hasAccess(ctx)) {
-                val start = today.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
-                val r = UsageReport.compute(ctx, start, System.currentTimeMillis())
+                val r = UsageReport.day(ctx, today)
                 val pickups = if (r.pickups > 0) " · ${r.pickups} " + Look.t(ctx, "pickups", "回") else ""
                 lines += Look.t(ctx, "Screen time today: ", "今日の使用時間: ") + Ui.formatDuration(r.total) + pickups
             }

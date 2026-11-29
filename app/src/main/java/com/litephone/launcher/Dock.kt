@@ -67,8 +67,7 @@ object Dock {
         val allowed = Policy.allowedEntries(ctx)
         val byPkg = allowed.associateBy { it.pkg }
         val ranked = if (UsageReport.hasAccess(ctx)) {
-            val now = System.currentTimeMillis()
-            UsageReport.compute(ctx, now - 14L * 24 * 60 * 60 * 1000, now).perApp
+            UsageReport.lastDays(ctx, 14)
                 .filterKeys { it in byPkg }
                 .entries.sortedByDescending { it.value }
                 .map { it.key }

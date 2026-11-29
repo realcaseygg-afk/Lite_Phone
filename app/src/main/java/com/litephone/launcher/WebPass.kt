@@ -72,6 +72,8 @@ object WebPass {
     private var browsersCache: Set<String> = emptySet()
     private var browsersAt = 0L
 
+    fun forgetBrowsers() { browsersAt = 0L }
+
     /** Apps that open any web link, not just their own site. */
     fun browsers(ctx: Context): Set<String> {
         val now = SystemClock.elapsedRealtime()

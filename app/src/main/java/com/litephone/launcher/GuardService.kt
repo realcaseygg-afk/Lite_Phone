@@ -21,7 +21,8 @@ class GuardService : AccessibilityService(), SharedPreferences.OnSharedPreferenc
 
     private val handler = Handler(Looper.getMainLooper())
     private val recheck = Runnable { enforceCurrentApp() }
-    private val scanSettings = Runnable { checkSettingsPage() }
+    private val scanSettings = Runnable { scanPending = false; checkSettingsPage() }
+    private var scanPending = false
     private var lastToastAt = 0L
     private var settingsBacks = 0
     private var lastSettingsBlockAt = 0L
@@ -66,8 +67,17 @@ class GuardService : AccessibilityService(), SharedPreferences.OnSharedPreferenc
 
         // Settings is allowed, but the pages that could switch Lite Phone off are not.
         if (pkg == Policy.SETTINGS && Policy.isAllowed(this, pkg, cls)) {
-            handler.removeCallbacks(scanSettings)
-            handler.postDelayed(scanSettings, 150)
+            if (type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
+                // A new page: look at it soon.
+                handler.removeCallbacks(scanSettings)
+                scanPending = true
+                handler.postDelayed(scanSettings, 150)
+            } else if (!scanPending) {
+                // Content changes fire constantly while scrolling: scan at most
+                // every half second instead of after every one.
+                scanPending = true
+                handler.postDelayed(scanSettings, 500)
+            }
             return
         }
         if (type != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
@@ -118,6 +128,7 @@ class GuardService : AccessibilityService(), SharedPreferences.OnSharedPreferenc
         }
         toast("That part of Settings is locked")
         handler.removeCallbacks(scanSettings)
+        scanPending = true
         handler.postDelayed(scanSettings, 600)
     }
 

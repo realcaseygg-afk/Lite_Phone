@@ -24,11 +24,7 @@ object Garden {
         val today = LocalDate.now(zone)
         val goal = Look.gardenGoal(ctx)
         val sp = Prefs.get(ctx)
-        fun minutesFor(day: LocalDate): Long {
-            val start = day.atStartOfDay(zone).toInstant().toEpochMilli()
-            val end = if (day == today) System.currentTimeMillis() else day.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
-            return UsageReport.compute(ctx, start, end).total / 60_000
-        }
+        fun minutesFor(day: LocalDate): Long = UsageReport.day(ctx, day).total / 60_000
         val past = (6 downTo 1).map { ago ->
             val day = today.minusDays(ago.toLong())
             val key = PREFIX + day
