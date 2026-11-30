@@ -1,6 +1,13 @@
 {
   "builds": [
     {
+      "build": 56,
+      "changes": [
+        "Allowed Synchrony Bank and MySynchrony (Banking & Money)",
+        "Tapping the weather opens Samsung Weather even though it has no app icon"
+      ]
+    },
+    {
       "build": 55,
       "changes": [
         "Version history tab on the Updates page: every build and what it changed"

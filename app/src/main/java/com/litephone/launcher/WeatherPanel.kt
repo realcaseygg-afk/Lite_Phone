@@ -50,12 +50,13 @@ class WeatherPanel(
             return
         }
         load(force = true)
-        val app = Weather.WEATHER_APPS.firstNotNullOfOrNull { activity.packageManager.getLaunchIntentForPackage(it) }
-            ?: Policy.allowedEntries(activity).firstOrNull { it.label.contains("weather", ignoreCase = true) }?.intent
-        if (app != null) {
-            activity.startActivity(app.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        } else {
-            Toast.makeText(activity, "Updating weather… (install Samsung Weather for the full forecast)", Toast.LENGTH_SHORT).show()
+        val app = Weather.appIntent(activity)
+        val opened = app != null && try {
+            activity.startActivity(app.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); true
+        } catch (e: Exception) { false }
+        if (!opened) {
+            Toast.makeText(activity, "Weather updated. No weather app could be opened; the passcode holder can add " +
+                "AccuWeather or The Weather Channel for a full forecast.", Toast.LENGTH_LONG).show()
         }
     }
 }

@@ -133,6 +133,8 @@ object Policy {
         "com.paypal.android.p2pmobile",                 // PayPal
         "com.squareup.cash",                            // Cash App
         "com.zellepay.zelle",                           // Zelle
+        "com.syf.synchronybank",                        // Synchrony Bank
+        "com.syf.mysynchrony",                          // MySynchrony (store cards)
         "com.creditkarma.mobile",                       // Credit Karma
         "com.truebill",                                 // Rocket Money
         "com.fidelity.android",                         // Fidelity
@@ -329,7 +331,7 @@ object Policy {
     )
 
     /** Bump when adding to the defaults; existing installs get the new apps once. */
-    const val DEFAULTS_VERSION = 18
+    const val DEFAULTS_VERSION = 19
     val ADDED_IN_VERSION = listOf(
         DefaultsUpdate(2, listOf(SETTINGS), inMoreApps = false),
         DefaultsUpdate(3, listOf("com.instructure.candroid", "com.duosecurity.duomobile"), inMoreApps = false),
@@ -350,6 +352,7 @@ object Policy {
         DefaultsUpdate(16, listOf(ZOTERO), inMoreApps = false),
         DefaultsUpdate(17, listOf("com.casey.statreview"), inMoreApps = false),
         DefaultsUpdate(18, listOf(MYCHART), inMoreApps = false),
+        DefaultsUpdate(19, listOf("com.syf.synchronybank", "com.syf.mysynchrony"), inMoreApps = false),
     )
 
     class Suggestion(val pkg: String, val group: String, val why: String)

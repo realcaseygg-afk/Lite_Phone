@@ -39,8 +39,11 @@ object Weather {
         return sp.getInt(K_RISE, 420) to sp.getInt(K_SET, 1140)
     }
 
+    /** Samsung Weather: built into Galaxy phones (not on the Play Store), usually with no app icon. */
+    const val SAMSUNG_WEATHER = "com.sec.android.daemonapp"
+
     val WEATHER_APPS = listOf(
-        "com.sec.android.daemonapp",        // Samsung Weather
+        SAMSUNG_WEATHER,                    // Samsung Weather (preinstalled)
         "com.weather.Weather",              // The Weather Channel
         "com.accuweather.android",          // AccuWeather
     )
@@ -266,5 +269,58 @@ object Weather {
         85, 86 -> "🌨️" to "Snow showers"
         95, 96, 99 -> "⛈️" to "Thunderstorm"
         else -> "🌡️" to "Weather"
+    }
+
+    // ---- Opening a weather app ----
+
+    /**
+     * A way into an installed weather app. Samsung Weather hides its app icon by
+     * default, so the normal launch intent is missing; then its main screen is
+     * found and opened directly.
+     */
+    fun appIntent(ctx: Context): android.content.Intent? {
+        val pm = ctx.packageManager
+        for (pkg in WEATHER_APPS) {
+            pm.getLaunchIntentForPackage(pkg)?.let { return it }
+            hiddenMainActivity(ctx, pkg)?.let { return it }
+        }
+        return Policy.allowedEntries(ctx).firstOrNull { it.label.contains("weather", ignoreCase = true) }?.intent
+    }
+
+    @Suppress("DEPRECATION")
+    private fun hiddenMainActivity(ctx: Context, pkg: String): android.content.Intent? {
+        val pm = ctx.packageManager
+        try { pm.getApplicationInfo(pkg, 0) } catch (e: Exception) { return null }
+        fun open(cls: String) = android.content.Intent(android.content.Intent.ACTION_MAIN)
+            .setClassName(pkg, cls)
+            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
+        // 1. The hidden launcher icon (switched off), and the screen it points to.
+        val main = android.content.Intent(android.content.Intent.ACTION_MAIN)
+            .addCategory(android.content.Intent.CATEGORY_LAUNCHER).setPackage(pkg)
+        val launcher = try {
+            pm.queryIntentActivities(main, PackageManager.MATCH_DISABLED_COMPONENTS)
+        } catch (e: Exception) { emptyList() }
+        for (r in launcher) {
+            val a = r.activityInfo
+            val target = a.targetActivity
+            if (target != null) return open(target)
+            if (a.enabled && a.exported) return open(a.name)
+        }
+        // 2. Otherwise its main-looking screen.
+        val acts = try {
+            pm.getPackageInfo(pkg, PackageManager.GET_ACTIVITIES).activities?.toList()
+        } catch (e: Exception) { null } ?: return null
+        val pick = acts.filter { it.exported && it.enabled }
+            .sortedBy { a ->
+                val n = a.name.lowercase()
+                when {
+                    n.endsWith("mainactivity") -> 0
+                    "main" in n -> 1
+                    "home" in n -> 2
+                    "weather" in n && "widget" !in n && "setting" !in n -> 3
+                    else -> 9
+                }
+            }.firstOrNull { a -> a.name.lowercase().let { "main" in it || "home" in it || ("weather" in it && "widget" !in it) } }
+        return pick?.let { open(it.name) }
     }
 }
