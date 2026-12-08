@@ -201,7 +201,7 @@ object Policy {
             "com.samsung.android.app.contacts", "com.google.android.contacts", "com.android.contacts",
         ))
         put("AI", listOf("com.anthropic.claude", "com.openai.chatgpt"))
-        put("Music & Books", listOf("com.spotify.music", "com.audible.application", "com.amazon.kindle"))
+        put("Music & Books", listOf("com.spotify.music", "com.audible.application", "com.amazon.kindle", WebRules.YOUTUBE_APP))
         put("Camera & Photos", CAMERA + listOf("com.sec.android.gallery3d", "com.google.android.apps.photos"))
         put("My Apps", MY_APPS)
         put("Sign-in & Security", AUTHENTICATOR_APPS + PASSWORD_MANAGERS)
@@ -331,7 +331,7 @@ object Policy {
     )
 
     /** Bump when adding to the defaults; existing installs get the new apps once. */
-    const val DEFAULTS_VERSION = 20
+    const val DEFAULTS_VERSION = 21
     val ADDED_IN_VERSION = listOf(
         DefaultsUpdate(2, listOf(SETTINGS), inMoreApps = false),
         DefaultsUpdate(3, listOf("com.instructure.candroid", "com.duosecurity.duomobile"), inMoreApps = false),
@@ -354,6 +354,8 @@ object Policy {
         DefaultsUpdate(18, listOf(MYCHART), inMoreApps = false),
         DefaultsUpdate(19, listOf("com.syf.synchronybank", "com.syf.mysynchrony"), inMoreApps = false),
         DefaultsUpdate(20, listOf(WebPass.PLAY_STORE), inMoreApps = false),
+        // On the home screen; its daily allowance is enforced separately (WebRules).
+        DefaultsUpdate(21, listOf(WebRules.YOUTUBE_APP), inMoreApps = false),
     )
 
     class Suggestion(val pkg: String, val group: String, val why: String)
