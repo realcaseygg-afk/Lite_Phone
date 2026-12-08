@@ -447,14 +447,10 @@ object Policy {
 
     fun isAllowed(ctx: Context, pkg: String, className: String?): Boolean {
         if (pkg == ctx.packageName) return true
-        // YouTube: allowed while today's allowance lasts (unless the passcode holder set no limit).
-        if (pkg == WebRules.YOUTUBE_APP) return WebRules.youtubeLeftMs(ctx) > 0
         if (pkg in ALWAYS_ALLOWED) return true
         if (pkg in Prefs.allowedSet(ctx)) return true
         if (pkg in systemHelpers(ctx)) return true
         if (pkg in INSTALLERS) return true
-        // Browsers stay open; blocked sites are handled page by page (GuardService).
-        if (WebRules.browsersOpen(ctx) && pkg in WebPass.browsers(ctx)) return true
         if (WebPass.isActive(ctx) && (pkg in WebPass.browsers(ctx) ||
                 (pkg == WebPass.PLAY_STORE && WebPass.includesStore(ctx)))
         ) return true

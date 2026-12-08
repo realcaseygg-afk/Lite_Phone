@@ -19,17 +19,8 @@ class OptionsActivity : Activity() {
             c.addView(Ui.button(this, label, Ui.SURFACE) { action() }, Ui.lp(this, top))
         fun open(target: Class<*>) = startActivity(Intent(this, target))
 
-        if (WebRules.browsersOpen(this) && Prefs.isArmed(this)) {
-            section("Web")
-            c.addView(Ui.text(this, WebRules.youtubeLeftText(this) + ". Blocked: " +
-                WebRules.blockedSites(this).joinToString(", ").ifEmpty { "nothing" } + ".", 15f, Ui.MUTED), Ui.lp(this, 4))
-            item("\uD83C\uDF10 Open the browser", top = 8) {
-                WebPass.browserIntent(this)?.let { startActivity(it) }
-            }
-        }
-
-        if (WebPass.enabled(this) && Prefs.isArmed(this) && (!WebRules.browsersOpen(this) || WebPass.includesStore(this))) {
-            section(if (WebRules.browsersOpen(this)) "Play Store pass" else "Web pass")
+        if (WebPass.enabled(this) && Prefs.isArmed(this)) {
+            section("Web pass")
             if (WebPass.isActive(this)) {
                 c.addView(Ui.text(this, (if (WebPass.includesStore(this)) "Browsers and the Play Store are open until " else "Browsers are open until ") + "${WebPass.endText(this)}.", 15f, Ui.ACCENT), Ui.lp(this, 4))
                 item("Open the browser", top = 8) { WebPass.browserIntent(this)?.let { startActivity(it) } }
@@ -38,12 +29,11 @@ class OptionsActivity : Activity() {
                 val left = WebPass.leftToday(this)
                 c.addView(Ui.text(
                     this,
-                    (if (WebRules.browsersOpen(this)) "Open the Play Store"
-                    else "Open the web" + (if (WebPass.includesStore(this)) " and the Play Store" else "")) +
+                    "Open the web" + (if (WebPass.includesStore(this)) " and the Play Store" else "") +
                         " for ${WebPass.minutes(this)} minutes. $left of ${WebPass.perDay(this)} left today.",
                     15f, Ui.MUTED
                 ), Ui.lp(this, 4))
-                if (left > 0) item(if (WebRules.browsersOpen(this)) "Start Play Store pass" else "\uD83C\uDF10 Start web pass", top = 8) { confirmWebPass() }
+                if (left > 0) item("\uD83C\uDF10 Start web pass", top = 8) { confirmWebPass() }
             }
         }
 
