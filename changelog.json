@@ -1,12 +1,6 @@
 {
   "builds": [
     {
-      "build": 58,
-      "changes": [
-        "YouTube shows on the home screen (Music & Books), within its 1 hour a day"
-      ]
-    },
-    {
       "build": 57,
       "changes": [
         "Browsers are open any time, no web pass needed",
