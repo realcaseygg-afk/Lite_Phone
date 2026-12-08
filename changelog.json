@@ -1,6 +1,15 @@
 {
   "builds": [
     {
+      "build": 57,
+      "changes": [
+        "Browsers are open any time, no web pass needed",
+        "Instagram and Facebook are blocked in the browser",
+        "YouTube: 1 hour a day, app and website together",
+        "The passcode holder can change the blocked sites and the YouTube time"
+      ]
+    },
+    {
       "build": 56,
       "changes": [
         "Allowed Synchrony Bank and MySynchrony (Banking & Money)",
