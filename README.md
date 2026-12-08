@@ -61,7 +61,7 @@ The home screen has **two pages**. Swipe sideways between them; the dots at the 
 
 Browsers are open any time; no web pass is needed. A few sites are blocked inside the browser (Instagram and Facebook to start with); opening one backs out of the page. YouTube, the app and the website together, gets **1 hour a day**. Lite Phone shows how much is left when you open it, and closes it when the time runs out. The time resets at midnight. ⚙ Settings shows today's YouTube time and the blocked sites.
 
-The passcode holder changes these in **🔒 Passcode menu → Browser and sites**: the blocked sites (one per line), the YouTube time (blocked, 30 min, 1 hour, 2 hours or no limit), or switching browsers back to web-pass-only. The web pass is now only needed for the Play Store.
+The passcode holder changes these in **🔒 Passcode menu → Browser and sites**: the blocked sites (one per line), the YouTube time (blocked, 30 min, 1 hour, 2 hours or no limit), or switching browsers back to web-pass-only. The Play Store is on the home screen too, so the web pass is no longer used.
 
 Sites are recognised from the browser's address bar. This works in Chrome, Brave, Samsung Internet, Firefox, Edge, DuckDuckGo and Opera.
 

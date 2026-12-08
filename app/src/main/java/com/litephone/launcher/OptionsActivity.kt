@@ -28,7 +28,8 @@ class OptionsActivity : Activity() {
             }
         }
 
-        if (WebPass.enabled(this) && Prefs.isArmed(this) && (!WebRules.browsersOpen(this) || WebPass.includesStore(this))) {
+        // With browsers open and the Play Store on the home screen, the web pass isn't needed.
+        if (WebPass.enabled(this) && Prefs.isArmed(this) && !WebRules.browsersOpen(this)) {
             section(if (WebRules.browsersOpen(this)) "Play Store pass" else "Web pass")
             if (WebPass.isActive(this)) {
                 c.addView(Ui.text(this, (if (WebPass.includesStore(this)) "Browsers and the Play Store are open until " else "Browsers are open until ") + "${WebPass.endText(this)}.", 15f, Ui.ACCENT), Ui.lp(this, 4))

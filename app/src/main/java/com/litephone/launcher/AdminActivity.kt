@@ -85,7 +85,7 @@ class AdminActivity : Activity() {
         c.addView(Ui.text(this, "WEB PASS", 13f, Ui.MUTED, bold = true), Ui.lp(this, 28))
         c.addView(Ui.text(
             this,
-            if (WebRules.browsersOpen(this)) "Browsers are always open, so the web pass is only for the Play Store."
+            if (WebRules.browsersOpen(this)) "Browsers are always open and the Play Store is on the home screen, so the web pass isn't used."
             else "Lets browsers open for a short time without the passcode, a few times a day.",
             14f, Ui.MUTED
         ), Ui.lp(this, 4))
