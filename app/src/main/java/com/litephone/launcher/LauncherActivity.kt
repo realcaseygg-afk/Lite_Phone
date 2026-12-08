@@ -92,6 +92,7 @@ class LauncherActivity : Activity() {
         const val REQ_LOCATION = 42
         const val REQ_CALENDAR = 43
         const val REQ_CONTACTS = 44
+        const val REQ_HOME_ROLE = 45
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -280,6 +281,7 @@ class LauncherActivity : Activity() {
             return
         }
         AdminSession.end() // back on the home screen = passcode-holder visit is over
+        Policy.forgetDefaultHome() // may have been changed in the Home app list
         if (!Prefs.isArmed(this)) {
             startActivity(Intent(this, SetupActivity::class.java))
         }
@@ -766,6 +768,16 @@ class LauncherActivity : Activity() {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQ_HOME_ROLE) {
+            Policy.forgetDefaultHome()
+            // The request can be refused silently (e.g. after "don't ask again"); then show the Home app list.
+            if (!Policy.isDefaultHome(this)) {
+                Policy.allowSettingsDialogBriefly(this)
+                try { startActivity(Intent(android.provider.Settings.ACTION_HOME_SETTINGS)) } catch (e: Exception) { }
+            }
+            updateBanner()
+            return
+        }
         widgets.onActivityResult(requestCode, resultCode)
     }
 
@@ -798,6 +810,27 @@ class LauncherActivity : Activity() {
         }
     }
 
+    @Suppress("DEPRECATION")
+    private fun makeDefaultHome() {
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            val rm = getSystemService(android.app.role.RoleManager::class.java)
+            if (rm != null && rm.isRoleAvailable(android.app.role.RoleManager.ROLE_HOME) &&
+                !rm.isRoleHeld(android.app.role.RoleManager.ROLE_HOME)
+            ) {
+                try {
+                    startActivityForResult(rm.createRequestRoleIntent(android.app.role.RoleManager.ROLE_HOME), REQ_HOME_ROLE)
+                    return
+                } catch (e: Exception) { }
+            }
+        }
+        // Fallback: Android's Home app list (the Settings lock steps aside for 30 seconds).
+        Policy.allowSettingsDialogBriefly(this)
+        try {
+            startActivity(Intent(android.provider.Settings.ACTION_HOME_SETTINGS))
+            Toast.makeText(this, "Choose Lite Phone", Toast.LENGTH_LONG).show()
+        } catch (e: Exception) { }
+    }
+
     // ---- Status banner ----
 
     private fun updateBanner() {
@@ -807,7 +840,7 @@ class LauncherActivity : Activity() {
             armed && !Policy.isGuardEnabled(this) ->
                 "App blocker is OFF. Tap for the passcode holder." to Ui.DANGER
             armed && !Policy.isDefaultHome(this) ->
-                "Lite Phone isn't the Home app. Tap for the passcode holder." to Ui.WARN
+                "Lite Phone isn't the Home app. Tap to fix." to Ui.WARN
             armed && paused ->
                 "All apps unlocked until ${Policy.pauseEndText(this)}. Tap to lock now." to Ui.WARN
             armed && WebPass.isActive(this) ->
@@ -825,6 +858,9 @@ class LauncherActivity : Activity() {
             val healthy = Policy.isGuardEnabled(this) && Policy.isDefaultHome(this)
             if (healthy && !paused && WebPass.isActive(this)) {
                 WebPass.browserIntent(this)?.let { startActivity(it) }
+            } else if (Policy.isGuardEnabled(this) && !Policy.isDefaultHome(this)) {
+                // Making Lite Phone the Home app again only tightens the lock: no passcode needed.
+                makeDefaultHome()
             } else if (paused && healthy) {
                 Policy.lockNow(this)
                 updateBanner()

@@ -637,6 +637,8 @@ object Policy {
     }
 
     // Checked on many app switches, so remembered for 10 seconds.
+    fun forgetDefaultHome() { defaultHomeAt = 0L }
+
     @Volatile private var defaultHomeAt = 0L
     @Volatile private var defaultHome = false
 
