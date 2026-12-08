@@ -1,6 +1,25 @@
 {
   "builds": [
     {
+      "build": 59,
+      "changes": [
+        "The Play Store is on the home screen (Everyday) and opens any time",
+        "Browser site rules and the YouTube limit are paused for now, while Google Play Protect blocks them"
+      ]
+    },
+    {
+      "build": 58,
+      "changes": [
+        "Blocked by Google Play Protect, so it couldn't be installed"
+      ]
+    },
+    {
+      "build": 57,
+      "changes": [
+        "Blocked by Google Play Protect, so it couldn't be installed"
+      ]
+    },
+    {
       "build": 56,
       "changes": [
         "Allowed Synchrony Bank and MySynchrony (Banking & Money)",

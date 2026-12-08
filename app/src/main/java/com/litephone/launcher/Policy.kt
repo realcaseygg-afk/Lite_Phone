@@ -213,7 +213,7 @@ object Policy {
         put("Banking & Money", BANKING_APPS + listOf("com.samsung.android.spay", "com.google.android.apps.walletnfcrefapp"))
         put("Food", FOOD_APPS)
         put("Shopping", SHOPPING_APPS)
-        put("Everyday", EVERYDAY_APPS + Weather.WEATHER_APPS + listOf(MYCHART, SETTINGS, "com.ubercab", "me.lyft.android"))
+        put("Everyday", EVERYDAY_APPS + Weather.WEATHER_APPS + listOf(MYCHART, SETTINGS, WebPass.PLAY_STORE, "com.ubercab", "me.lyft.android"))
         m
     }
 
@@ -331,7 +331,7 @@ object Policy {
     )
 
     /** Bump when adding to the defaults; existing installs get the new apps once. */
-    const val DEFAULTS_VERSION = 19
+    const val DEFAULTS_VERSION = 20
     val ADDED_IN_VERSION = listOf(
         DefaultsUpdate(2, listOf(SETTINGS), inMoreApps = false),
         DefaultsUpdate(3, listOf("com.instructure.candroid", "com.duosecurity.duomobile"), inMoreApps = false),
@@ -353,6 +353,7 @@ object Policy {
         DefaultsUpdate(17, listOf("com.casey.statreview"), inMoreApps = false),
         DefaultsUpdate(18, listOf(MYCHART), inMoreApps = false),
         DefaultsUpdate(19, listOf("com.syf.synchronybank", "com.syf.mysynchrony"), inMoreApps = false),
+        DefaultsUpdate(20, listOf(WebPass.PLAY_STORE), inMoreApps = false),
     )
 
     class Suggestion(val pkg: String, val group: String, val why: String)
