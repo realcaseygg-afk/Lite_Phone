@@ -62,11 +62,31 @@ class AdminActivity : Activity() {
             Policy.pauseAtLeast(this, 15 * 60_000L)
             startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
+        // Browser and sites
+        c.addView(Ui.text(this, "BROWSER AND SITES", 13f, Ui.MUTED, bold = true), Ui.lp(this, 28))
+        c.addView(Ui.text(this, "Browsers open any time", 14f, Ui.MUTED), Ui.lp(this, 4))
+        chips(c, listOf("on" to "Yes", "off" to "Only with a web pass"), if (WebRules.browsersOpen(this)) "on" else "off") {
+            WebRules.setBrowsersOpen(this, it == "on")
+        }
+        if (WebRules.browsersOpen(this)) {
+            c.addView(Ui.text(this, "Blocked sites: " + WebRules.blockedSites(this).joinToString(", ").ifEmpty { "none" }, 14f, Ui.MUTED), Ui.lp(this, 10))
+            add("Edit blocked sites", top = 8) { editBlockedSites() }
+        }
+        c.addView(Ui.text(this, "YouTube per day (app and website together). Used today: " +
+            Ui.formatDuration(WebRules.youtubeUsedMs(this)), 14f, Ui.MUTED), Ui.lp(this, 12))
+        chips(c, listOf("0" to "Blocked", "30" to "30 min", "60" to "1 hour"), WebRules.youtubeLimitMinutes(this).toString()) {
+            WebRules.setYoutubeLimitMinutes(this, it.toInt())
+        }
+        chips(c, listOf("120" to "2 hours", "-1" to "No limit"), WebRules.youtubeLimitMinutes(this).toString()) {
+            WebRules.setYoutubeLimitMinutes(this, it.toInt())
+        }
+
         // Web pass settings
         c.addView(Ui.text(this, "WEB PASS", 13f, Ui.MUTED, bold = true), Ui.lp(this, 28))
         c.addView(Ui.text(
             this,
-            "Lets browsers open for a short time without the passcode, a few times a day.",
+            if (WebRules.browsersOpen(this)) "Browsers are always open, so the web pass is only for the Play Store."
+            else "Lets browsers open for a short time without the passcode, a few times a day.",
             14f, Ui.MUTED
         ), Ui.lp(this, 4))
         chips(c, listOf("on" to "On", "off" to "Off"), if (WebPass.enabled(this)) "on" else "off") {
@@ -107,6 +127,26 @@ class AdminActivity : Activity() {
             )
         }
         parent.addView(line, Ui.lp(this, 8))
+    }
+
+    private fun editBlockedSites() {
+        val field = Ui.input(this, "instagram.com", android.text.InputType.TYPE_CLASS_TEXT or
+            android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE or android.text.InputType.TYPE_TEXT_VARIATION_URI).apply {
+            setText(WebRules.blockedSites(this@AdminActivity).joinToString("\n"))
+            minLines = 4
+        }
+        val box = Ui.column(this).apply {
+            val p = Ui.dp(this@AdminActivity, 20)
+            setPadding(p, p / 2, p, 0)
+            addView(Ui.text(this@AdminActivity, "One site per line. Covers the whole site, e.g. facebook.com also blocks m.facebook.com.", 13f, Ui.MUTED))
+            addView(field, Ui.lp(this@AdminActivity, 8))
+        }
+        AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+            .setTitle("Blocked sites")
+            .setView(box)
+            .setPositiveButton("Save") { _, _ -> WebRules.setBlockedSites(this, field.text.toString()); render() }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     private fun unlockFor(minutes: Int) {

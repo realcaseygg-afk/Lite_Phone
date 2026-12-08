@@ -1,6 +1,15 @@
 {
   "builds": [
     {
+      "build": 60,
+      "changes": [
+        "Browsers are open any time, no web pass needed",
+        "Instagram and Facebook are blocked in the browser",
+        "YouTube: 1 hour a day, app and website together, and on the home screen",
+        "The passcode holder can change the blocked sites and the YouTube time"
+      ]
+    },
+    {
       "build": 59,
       "changes": [
         "The Play Store is on the home screen (Everyday) and opens any time",
