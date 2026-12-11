@@ -1,6 +1,12 @@
 {
   "builds": [
     {
+      "build": 62,
+      "changes": [
+        "Allowed Claude Duet (AI)"
+      ]
+    },
+    {
       "build": 61,
       "changes": [
         "If Lite Phone stops being the Home app, tap the banner to make it the Home app again (no passcode needed)"

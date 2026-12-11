@@ -200,7 +200,7 @@ object Policy {
             "com.microsoft.office.outlook", "com.google.android.gm",
             "com.samsung.android.app.contacts", "com.google.android.contacts", "com.android.contacts",
         ))
-        put("AI", listOf("com.anthropic.claude", "com.openai.chatgpt"))
+        put("AI", listOf("com.anthropic.claude", "com.anthropic.aibo", "com.openai.chatgpt"))
         put("Music & Books", listOf("com.spotify.music", "com.audible.application", "com.amazon.kindle", WebRules.YOUTUBE_APP))
         put("Camera & Photos", CAMERA + listOf("com.sec.android.gallery3d", "com.google.android.apps.photos"))
         put("My Apps", MY_APPS)
@@ -331,7 +331,7 @@ object Policy {
     )
 
     /** Bump when adding to the defaults; existing installs get the new apps once. */
-    const val DEFAULTS_VERSION = 21
+    const val DEFAULTS_VERSION = 22
     val ADDED_IN_VERSION = listOf(
         DefaultsUpdate(2, listOf(SETTINGS), inMoreApps = false),
         DefaultsUpdate(3, listOf("com.instructure.candroid", "com.duosecurity.duomobile"), inMoreApps = false),
@@ -356,6 +356,7 @@ object Policy {
         DefaultsUpdate(20, listOf(WebPass.PLAY_STORE), inMoreApps = false),
         // On the home screen; its daily allowance is enforced separately (WebRules).
         DefaultsUpdate(21, listOf(WebRules.YOUTUBE_APP), inMoreApps = false),
+        DefaultsUpdate(22, listOf("com.anthropic.aibo"), inMoreApps = false), // Claude Duet
     )
 
     class Suggestion(val pkg: String, val group: String, val why: String)
