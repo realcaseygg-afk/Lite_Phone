@@ -45,6 +45,7 @@ object Policy {
      */
     private val ALWAYS_ALLOWED = setOf(
         "android",
+        "com.google.android.apps.walletnfcrefapp",  // Google Wallet: tap to pay must always work
         "com.android.systemui",
         "com.android.intentresolver",
         "com.android.permissioncontroller",

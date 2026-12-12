@@ -1,6 +1,12 @@
 {
   "builds": [
     {
+      "build": 63,
+      "changes": [
+        "Google Wallet always opens, even if it was removed from the allowed apps"
+      ]
+    },
+    {
       "build": 62,
       "changes": [
         "Allowed Claude Duet (AI)"
