@@ -46,6 +46,7 @@ object Policy {
     private val ALWAYS_ALLOWED = setOf(
         "android",
         "com.google.android.apps.walletnfcrefapp",  // Google Wallet: tap to pay must always work
+        "com.android.vpndialogs",                   // "Allow VPN connection?" (Tailscale)
         "com.android.systemui",
         "com.android.intentresolver",
         "com.android.permissioncontroller",
@@ -322,6 +323,7 @@ object Policy {
         "com.mainichinote.app",                         // 毎日ノート
         "org.scholarsgarden.game",                      // The Scholar's Garden
         "com.casey.statreview",                         // Stat Review
+        "com.tailscale.ipn",                            // Tailscale
     )
 
     class DefaultsUpdate(
@@ -332,7 +334,7 @@ object Policy {
     )
 
     /** Bump when adding to the defaults; existing installs get the new apps once. */
-    const val DEFAULTS_VERSION = 22
+    const val DEFAULTS_VERSION = 23
     val ADDED_IN_VERSION = listOf(
         DefaultsUpdate(2, listOf(SETTINGS), inMoreApps = false),
         DefaultsUpdate(3, listOf("com.instructure.candroid", "com.duosecurity.duomobile"), inMoreApps = false),
@@ -358,6 +360,7 @@ object Policy {
         // On the home screen; its daily allowance is enforced separately (WebRules).
         DefaultsUpdate(21, listOf(WebRules.YOUTUBE_APP), inMoreApps = false),
         DefaultsUpdate(22, listOf("com.anthropic.aibo"), inMoreApps = false), // Claude Duet
+        DefaultsUpdate(23, listOf("com.tailscale.ipn"), inMoreApps = false),
     )
 
     class Suggestion(val pkg: String, val group: String, val why: String)
