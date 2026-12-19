@@ -1,6 +1,12 @@
 {
   "builds": [
     {
+      "build": 65,
+      "changes": [
+        "Allowed Dutch Bros (Food)"
+      ]
+    },
+    {
       "build": 64,
       "changes": [
         "Allowed Tailscale (My Apps), including Android's VPN permission prompt"
