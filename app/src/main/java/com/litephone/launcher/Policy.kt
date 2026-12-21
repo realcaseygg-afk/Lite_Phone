@@ -144,6 +144,7 @@ object Policy {
         "com.vanguard",                                 // Vanguard
     )
     val FOOD_APPS = listOf(
+        "com.punchh.mod",                               // MOD Pizza
         "com.dutchbros.loyalty",                        // Dutch Bros
         "com.dd.doordash",                              // DoorDash
         "com.ubercab.eats",                             // Uber Eats
@@ -335,7 +336,7 @@ object Policy {
     )
 
     /** Bump when adding to the defaults; existing installs get the new apps once. */
-    const val DEFAULTS_VERSION = 24
+    const val DEFAULTS_VERSION = 25
     val ADDED_IN_VERSION = listOf(
         DefaultsUpdate(2, listOf(SETTINGS), inMoreApps = false),
         DefaultsUpdate(3, listOf("com.instructure.candroid", "com.duosecurity.duomobile"), inMoreApps = false),
@@ -363,6 +364,7 @@ object Policy {
         DefaultsUpdate(22, listOf("com.anthropic.aibo"), inMoreApps = false), // Claude Duet
         DefaultsUpdate(23, listOf("com.tailscale.ipn"), inMoreApps = false),
         DefaultsUpdate(24, listOf("com.dutchbros.loyalty"), inMoreApps = false),
+        DefaultsUpdate(25, listOf("com.punchh.mod"), inMoreApps = false),
     )
 
     class Suggestion(val pkg: String, val group: String, val why: String)
