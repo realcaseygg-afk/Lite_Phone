@@ -38,6 +38,22 @@ object WebRules {
     }
 
     fun youtubeLimitMinutes(ctx: Context) = Prefs.get(ctx).getInt(K_YT_LIMIT, 60)
+
+    // Christmas break: an extra hour a day, Dec 22 to Dec 29, 2026. Ends on its own.
+    private val BONUS_FROM = java.time.LocalDate.of(2026, 12, 22)
+    private val BONUS_TO = java.time.LocalDate.of(2026, 12, 29)
+    private const val BONUS_MINUTES = 60
+
+    fun bonusMinutesToday(): Int {
+        val today = java.time.LocalDate.now()
+        return if (!today.isBefore(BONUS_FROM) && !today.isAfter(BONUS_TO)) BONUS_MINUTES else 0
+    }
+
+    /** Today's YouTube minutes: the passcode holder's limit plus any holiday bonus. */
+    fun youtubeMinutesToday(ctx: Context): Int {
+        val limit = youtubeLimitMinutes(ctx)
+        return if (limit > 0) limit + bonusMinutesToday() else limit
+    }
     fun setYoutubeLimitMinutes(ctx: Context, m: Int) = Prefs.get(ctx).edit().putInt(K_YT_LIMIT, m).apply()
 
     // ---- YouTube allowance ----
@@ -61,7 +77,7 @@ object WebRules {
 
     /** Milliseconds of YouTube left today; Long.MAX_VALUE when there's no limit. */
     fun youtubeLeftMs(ctx: Context): Long {
-        val limit = youtubeLimitMinutes(ctx)
+        val limit = youtubeMinutesToday(ctx)
         if (limit < 0) return Long.MAX_VALUE
         return (limit * 60_000L - youtubeUsedMs(ctx)).coerceAtLeast(0L)
     }
@@ -73,7 +89,8 @@ object WebRules {
             limit == 0 -> "YouTube is blocked"
             else -> {
                 val left = youtubeLeftMs(ctx)
-                if (left <= 0) "YouTube is done for today" else "YouTube: ${Ui.formatDuration(left)} left today"
+                val bonus = if (bonusMinutesToday() > 0) " (with the Christmas-break hour)" else ""
+                if (left <= 0) "YouTube is done for today" else "YouTube: ${Ui.formatDuration(left)} left today$bonus"
             }
         }
     }
