@@ -98,6 +98,7 @@ object Policy {
         "com.adobe.reader",                             // Adobe Acrobat
     )
     val EVERYDAY_APPS = listOf(
+        "com.life360.android.safetymapd",               // Life360
         "com.samsung.android.calendar",
         "com.google.android.calendar",
         "com.samsung.android.app.notes",
@@ -336,7 +337,7 @@ object Policy {
     )
 
     /** Bump when adding to the defaults; existing installs get the new apps once. */
-    const val DEFAULTS_VERSION = 25
+    const val DEFAULTS_VERSION = 26
     val ADDED_IN_VERSION = listOf(
         DefaultsUpdate(2, listOf(SETTINGS), inMoreApps = false),
         DefaultsUpdate(3, listOf("com.instructure.candroid", "com.duosecurity.duomobile"), inMoreApps = false),
@@ -365,6 +366,7 @@ object Policy {
         DefaultsUpdate(23, listOf("com.tailscale.ipn"), inMoreApps = false),
         DefaultsUpdate(24, listOf("com.dutchbros.loyalty"), inMoreApps = false),
         DefaultsUpdate(25, listOf("com.punchh.mod"), inMoreApps = false),
+        DefaultsUpdate(26, listOf("com.life360.android.safetymapd"), inMoreApps = false),
     )
 
     class Suggestion(val pkg: String, val group: String, val why: String)

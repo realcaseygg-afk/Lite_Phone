@@ -1,6 +1,12 @@
 {
   "builds": [
     {
+      "build": 68,
+      "changes": [
+        "Allowed Life360 (Everyday)"
+      ]
+    },
+    {
       "build": 67,
       "changes": [
         "Christmas break: an extra hour of YouTube a day, Dec 22–29 (ends on its own)"
