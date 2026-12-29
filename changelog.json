@@ -1,6 +1,12 @@
 {
   "builds": [
     {
+      "build": 69,
+      "changes": [
+        "Allowed Avista (Banking & Money)"
+      ]
+    },
+    {
       "build": 68,
       "changes": [
         "Allowed Life360 (Everyday)"

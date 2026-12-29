@@ -138,6 +138,7 @@ object Policy {
         "com.zellepay.zelle",                           // Zelle
         "com.syf.synchronybank",                        // Synchrony Bank
         "com.syf.mysynchrony",                          // MySynchrony (store cards)
+        "com.ifactorinc.android.avista",                // Avista Utilities
         "com.creditkarma.mobile",                       // Credit Karma
         "com.truebill",                                 // Rocket Money
         "com.fidelity.android",                         // Fidelity
@@ -337,7 +338,7 @@ object Policy {
     )
 
     /** Bump when adding to the defaults; existing installs get the new apps once. */
-    const val DEFAULTS_VERSION = 26
+    const val DEFAULTS_VERSION = 27
     val ADDED_IN_VERSION = listOf(
         DefaultsUpdate(2, listOf(SETTINGS), inMoreApps = false),
         DefaultsUpdate(3, listOf("com.instructure.candroid", "com.duosecurity.duomobile"), inMoreApps = false),
@@ -367,6 +368,7 @@ object Policy {
         DefaultsUpdate(24, listOf("com.dutchbros.loyalty"), inMoreApps = false),
         DefaultsUpdate(25, listOf("com.punchh.mod"), inMoreApps = false),
         DefaultsUpdate(26, listOf("com.life360.android.safetymapd"), inMoreApps = false),
+        DefaultsUpdate(27, listOf("com.ifactorinc.android.avista"), inMoreApps = false),
     )
 
     class Suggestion(val pkg: String, val group: String, val why: String)
