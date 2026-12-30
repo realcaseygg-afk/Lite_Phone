@@ -1,6 +1,12 @@
 {
   "builds": [
     {
+      "build": 70,
+      "changes": [
+        "Extra YouTube hour extended through Jan 12, 2027 (classes start Jan 13)"
+      ]
+    },
+    {
       "build": 69,
       "changes": [
         "Allowed Avista (Banking & Money)"

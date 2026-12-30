@@ -39,9 +39,9 @@ object WebRules {
 
     fun youtubeLimitMinutes(ctx: Context) = Prefs.get(ctx).getInt(K_YT_LIMIT, 60)
 
-    // Christmas break: an extra hour a day, Dec 22 to Dec 29, 2026. Ends on its own.
+    // Christmas break: an extra hour a day, Dec 22, 2026 to Jan 12, 2027 (classes start Jan 13). Ends on its own.
     private val BONUS_FROM = java.time.LocalDate.of(2026, 12, 22)
-    private val BONUS_TO = java.time.LocalDate.of(2026, 12, 29)
+    private val BONUS_TO = java.time.LocalDate.of(2027, 1, 12)
     private const val BONUS_MINUTES = 60
 
     fun bonusMinutesToday(): Int {
