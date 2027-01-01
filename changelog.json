@@ -1,6 +1,12 @@
 {
   "builds": [
     {
+      "build": 71,
+      "changes": [
+        "Allowed Wendy's (Food & Drink); fixed its app ID"
+      ]
+    },
+    {
       "build": 70,
       "changes": [
         "Extra YouTube hour extended through Jan 12, 2027 (classes start Jan 13)"

@@ -163,7 +163,7 @@ object Policy {
         "com.panera.bread",                             // Panera
         "com.dunkinbrands.otgo",                        // Dunkin'
         "com.subway.mobile.subwayapp03",                // Subway
-        "com.wendys.nutritionaltool",                   // Wendy's
+        "com.wendys.nutritiontool",                     // Wendy's
         "com.emn8.mobilem8.nativeapp.bk",               // Burger King
         "com.kroger.mobile",                            // Kroger
         "com.publix.main",                              // Publix
@@ -338,7 +338,7 @@ object Policy {
     )
 
     /** Bump when adding to the defaults; existing installs get the new apps once. */
-    const val DEFAULTS_VERSION = 27
+    const val DEFAULTS_VERSION = 28
     val ADDED_IN_VERSION = listOf(
         DefaultsUpdate(2, listOf(SETTINGS), inMoreApps = false),
         DefaultsUpdate(3, listOf("com.instructure.candroid", "com.duosecurity.duomobile"), inMoreApps = false),
@@ -369,6 +369,7 @@ object Policy {
         DefaultsUpdate(25, listOf("com.punchh.mod"), inMoreApps = false),
         DefaultsUpdate(26, listOf("com.life360.android.safetymapd"), inMoreApps = false),
         DefaultsUpdate(27, listOf("com.ifactorinc.android.avista"), inMoreApps = false),
+        DefaultsUpdate(28, listOf("com.wendys.nutritiontool"), inMoreApps = false),
     )
 
     class Suggestion(val pkg: String, val group: String, val why: String)
